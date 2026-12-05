@@ -487,8 +487,9 @@
           <button data-mtab="all" class="mtab-btn px-3.5 py-2 rounded-xl text-xs font-bold border transition">All Questions</button>
         </div>
 
-        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3">
           <input id="bankSearchInput" type="text" placeholder="Search question text, exam, notes..." class="sm:col-span-2 lg:col-span-2 px-3 py-2 rounded-lg border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          <select id="bankChapterFilter" class="px-3 py-2 rounded-lg border border-slate-300 text-sm bg-white"></select>
           <select id="bankExerciseFilter" class="px-3 py-2 rounded-lg border border-slate-300 text-sm bg-white"></select>
           <select id="bankSubtopicFilter" class="px-3 py-2 rounded-lg border border-slate-300 text-sm bg-white"></select>
           <select id="bankMistakeFilter" class="px-3 py-2 rounded-lg border border-slate-300 text-sm bg-white"></select>
@@ -579,9 +580,14 @@
             <h1 class="text-2xl font-bold text-slate-900">Manage Students &amp; Performance Analytics</h1>
             <p class="text-sm text-slate-500">Inspect every student's dashboard, mistake patterns, and export structured reports for AI coaching analysis</p>
           </div>
-          <button id="exportAllStudentsAiBtn" class="px-4 py-2.5 rounded-xl bg-violet-600 hover:bg-violet-700 text-white text-xs sm:text-sm font-bold shadow-sm transition">
-            Export All Students for AI Analysis
-          </button>
+          <div class="flex flex-wrap gap-2">
+            <button id="refreshStudentsCloudBtn" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-bold shadow-sm transition">
+              Refresh Live Data
+            </button>
+            <button id="exportAllStudentsAiBtn" class="px-4 py-2.5 rounded-xl bg-violet-600 hover:bg-violet-700 text-white text-xs sm:text-sm font-bold shadow-sm transition">
+              Export All Students for AI Analysis
+            </button>
+          </div>
         </div>
 
         <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
@@ -1148,10 +1154,45 @@
 
     let currentSessionUser = null;
 
-    function ensureStudentBucket(studentId) {
-      if (!db.studentData[studentId]) {
-        db.studentData[studentId] = { meta: {}, customMistakeTags: [], sessions: [] };
+    let activeCloudSyncPromise = null;
+
+    function normalizeArray(val) {
+      if (Array.isArray(val)) return val.filter(x => x !== null && x !== undefined);
+      if (val && typeof val === "object") return Object.values(val).filter(x => x !== null && x !== undefined);
+      return [];
+    }
+
+    function normalizeStudentBucket(raw) {
+      const b = (raw && typeof raw === "object") ? raw : {};
+      const metaOut = {};
+      if (b.meta && typeof b.meta === "object") {
+        Object.entries(b.meta).forEach(([qId, m]) => {
+          if (!m || typeof m !== "object") return;
+          metaOut[qId] = {
+            mistakeTags: normalizeArray(m.mistakeTags),
+            note: typeof m.note === "string" ? m.note : "",
+            bookmarked: Boolean(m.bookmarked),
+            attempts: Number(m.attempts || 0),
+            correct: Number(m.correct || 0),
+            lastResult: m.lastResult ?? null
+          };
+        });
       }
+      const sessionsOut = normalizeArray(b.sessions).map(s => ({
+        ...s,
+        qIds: normalizeArray(s?.qIds),
+        answers: (s?.answers && typeof s.answers === "object") ? s.answers : {},
+        proctorEvents: normalizeArray(s?.proctorEvents)
+      }));
+      return {
+        meta: metaOut,
+        customMistakeTags: normalizeArray(b.customMistakeTags),
+        sessions: sessionsOut
+      };
+    }
+
+    function ensureStudentBucket(studentId) {
+      db.studentData[studentId] = normalizeStudentBucket(db.studentData[studentId]);
       return db.studentData[studentId];
     }
 
@@ -1190,9 +1231,11 @@
       applyActivePatchesUI();
     }
 
-    function saveDB(pushCloud = false) {
+    function saveDB(pushCloud = false, scope = "all") {
       try { localStorage.setItem(STORAGE_KEY, JSON.stringify(db)); } catch (e) {}
-      if (pushCloud && db.firebaseUrl) syncToFirebase();
+      if (pushCloud && db.firebaseUrl) {
+        activeCloudSyncPromise = syncToFirebase(scope);
+      }
     }
 
     function getAllQuestions() { return [...BASE_QUESTIONS, ...db.customQuestions]; }
@@ -1256,15 +1299,34 @@
     // =========================================================================
     // 3. AUTHENTICATION & PAGE ISOLATION
     // =========================================================================
-    function showAuthPage() {
+    const SESSION_KEY = "bioprep_dr_harish_session_v1";
+
+    function saveSessionState() {
+      if (!currentSessionUser) return;
+      try {
+        localStorage.setItem(SESSION_KEY, JSON.stringify({
+          user: currentSessionUser,
+          firebaseSession: firebaseSession || null,
+          lastView: currentView || "dashboard",
+          lastAdminTab: currentAdminTab || "students"
+        }));
+      } catch (e) {}
+    }
+
+    function clearSessionState() {
+      try { localStorage.removeItem(SESSION_KEY); } catch (e) {}
+    }
+
+    function showAuthPage(clearSaved = false) {
       stopProctoring();
       if (timerInterval) clearInterval(timerInterval);
       activeTest = null;
       currentSessionUser = null;
+      firebaseSession = null;
+      if (clearSaved) clearSessionState();
       document.getElementById("view-login").classList.remove("hidden");
       document.getElementById("studentShell").classList.add("hidden");
       document.getElementById("adminShell").classList.add("hidden");
-      firebaseSession = null;
       document.getElementById("loginUserId").value = "";
       document.getElementById("loginPassword").value = "";
       document.getElementById("loginError").classList.add("hidden");
@@ -1273,7 +1335,7 @@
       document.getElementById("demoCredsWrapper").classList.toggle("hidden", strict);
     }
 
-    function enterStudentPortal(student) {
+    function enterStudentPortal(student, initialView = "dashboard") {
       currentSessionUser = { role: "student", ...student };
       ensureStudentBucket(student.id);
       document.getElementById("view-login").classList.add("hidden");
@@ -1281,16 +1343,21 @@
       document.getElementById("studentShell").classList.remove("hidden");
       document.getElementById("studentHeaderSub").textContent = `${student.name} · ID ${student.id}`;
       document.getElementById("dashWelcomeTitle").textContent = `Welcome back, ${student.name.split(" ")[0]}`;
-      switchView("dashboard");
+      const safeView = (initialView === "runner" || initialView === "review") ? "dashboard" : initialView;
+      try { history.replaceState({ portal: "student", view: "dashboard" }, "", "#dashboard"); } catch (e) {}
+      switchView(safeView, safeView === "dashboard");
+      saveSessionState();
     }
 
-    function enterAdminPortal() {
+    function enterAdminPortal(initialTab = "students") {
       currentSessionUser = { role: "admin", ...ADMIN_CREDS };
       document.getElementById("view-login").classList.add("hidden");
       document.getElementById("studentShell").classList.add("hidden");
       document.getElementById("adminShell").classList.remove("hidden");
       updateCloudBadge();
-      switchAdminTab("students");
+      try { history.replaceState({ portal: "admin", tab: "students" }, "", "#admin-students"); } catch (e) {}
+      switchAdminTab(initialTab, initialTab === "students");
+      saveSessionState();
     }
 
     function toAuthEmail(idOrEmail) {
@@ -1341,6 +1408,7 @@
         firebaseSession.idToken = data.id_token;
         firebaseSession.refreshToken = data.refresh_token;
         firebaseSession.expiresAt = Date.now() + (Number(data.expires_in || 3600) - 120) * 1000;
+        saveSessionState();
         return firebaseSession.idToken;
       } catch (e) {
         return firebaseSession.idToken;
@@ -1357,47 +1425,78 @@
         if (sharedRes.ok) {
           const shared = await sharedRes.json();
           if (shared && typeof shared === "object") {
-            if (Array.isArray(shared.customQuestions)) db.customQuestions = shared.customQuestions;
-            if (Array.isArray(shared.officialPapers)) db.officialPapers = shared.officialPapers;
-            if (Array.isArray(shared.lectures)) db.lectures = shared.lectures;
+            if (shared.customQuestions) db.customQuestions = normalizeArray(shared.customQuestions);
+            if (shared.officialPapers) db.officialPapers = normalizeArray(shared.officialPapers);
+            if (shared.lectures) db.lectures = normalizeArray(shared.lectures);
             if (typeof shared.announcement === "string") db.announcement = shared.announcement;
-            if (Array.isArray(shared.patches)) db.patches = shared.patches;
+            if (shared.patches) db.patches = normalizeArray(shared.patches);
           }
+        } else if (sharedRes.status === 401 || sharedRes.status === 403) {
+          showToast("Cloud read blocked (HTTP " + sharedRes.status + "). Check Firebase Rules.", "rose");
         }
         if (isAdmin) {
           const [studRes, usersRes] = await Promise.all([
             fetch(`${base}/admin/students.json${q}`),
             fetch(`${base}/users.json${q}`)
           ]);
+          const mergedRoster = [];
+          const seenIds = new Set();
           if (studRes.ok) {
-            const roster = await studRes.json();
-            if (Array.isArray(roster)) db.students = roster;
+            const rosterRaw = await studRes.json();
+            normalizeArray(rosterRaw).forEach(st => {
+              if (st && st.id && !seenIds.has(st.id.toLowerCase())) {
+                seenIds.add(st.id.toLowerCase());
+                mergedRoster.push(st);
+              }
+            });
           }
           if (usersRes.ok) {
             const usersObj = await usersRes.json();
             if (usersObj && typeof usersObj === "object") {
-              Object.values(usersObj).forEach(entry => {
-                if (entry?.profile?.id && entry?.data) {
-                  db.studentData[entry.profile.id] = entry.data;
+              Object.entries(usersObj).forEach(([uidKey, entry]) => {
+                if (!entry || typeof entry !== "object") return;
+                const prof = entry.profile && entry.profile.id
+                  ? { ...entry.profile, uid: entry.profile.uid || uidKey }
+                  : null;
+                if (prof) {
+                  if (!seenIds.has(prof.id.toLowerCase())) {
+                    seenIds.add(prof.id.toLowerCase());
+                    mergedRoster.push(prof);
+                  } else {
+                    const existing = mergedRoster.find(s => s.id.toLowerCase() === prof.id.toLowerCase());
+                    if (existing && !existing.uid) existing.uid = prof.uid;
+                  }
+                  if (entry.data) {
+                    db.studentData[prof.id] = normalizeStudentBucket(entry.data);
+                  } else {
+                    ensureStudentBucket(prof.id);
+                  }
                 }
               });
             }
+          }
+          if (mergedRoster.length > 0 || studRes.ok) {
+            db.students = mergedRoster;
           }
         } else {
           const uRes = await fetch(`${base}/users/${firebaseSession.uid}.json${q}`);
           if (uRes.ok) {
             const uNode = await uRes.json();
-            if (uNode?.profile) {
-              const idx = db.students.findIndex(s => s.id === uNode.profile.id);
-              if (idx >= 0) db.students[idx] = { ...db.students[idx], ...uNode.profile };
-              else db.students.push(uNode.profile);
-              if (uNode.data) db.studentData[uNode.profile.id] = uNode.data;
+            if (uNode && typeof uNode === "object") {
+              if (uNode.profile && uNode.profile.id) {
+                const idx = db.students.findIndex(s => s.id.toLowerCase() === uNode.profile.id.toLowerCase());
+                if (idx >= 0) db.students[idx] = { ...db.students[idx], ...uNode.profile, uid: firebaseSession.uid };
+                else db.students.push({ ...uNode.profile, uid: firebaseSession.uid });
+                db.studentData[uNode.profile.id] = normalizeStudentBucket(uNode.data);
+              }
             }
           }
         }
         saveDB(false);
         applyActivePatchesUI();
-      } catch (err) {}
+      } catch (err) {
+        showToast("Cloud sync read error: " + err.message, "amber");
+      }
     }
 
     document.getElementById("loginForm").addEventListener("submit", async e => {
@@ -1470,8 +1569,16 @@
         document.getElementById("loginPassword").value = btn.getAttribute("data-demo-pw");
       });
     });
-    document.getElementById("studentSignOutBtn").addEventListener("click", () => { showAuthPage(); showToast("Signed out cleanly"); });
-    document.getElementById("adminSignOutBtn").addEventListener("click", () => { showAuthPage(); showToast("Signed out of Admin Console"); });
+    document.getElementById("studentSignOutBtn").addEventListener("click", async () => {
+      if (activeCloudSyncPromise) { try { await activeCloudSyncPromise; } catch (e) {} }
+      showAuthPage(true);
+      showToast("Signed out cleanly");
+    });
+    document.getElementById("adminSignOutBtn").addEventListener("click", async () => {
+      if (activeCloudSyncPromise) { try { await activeCloudSyncPromise; } catch (e) {} }
+      showAuthPage(true);
+      showToast("Signed out of Admin Console");
+    });
 
     // =========================================================================
     // 4. STUDENT NAVIGATION & DASHBOARD
@@ -1481,8 +1588,13 @@
     let subtopicChartInst = null;
     let mistakeChartInst = null;
 
-    function switchView(viewName) {
+    function switchView(viewName, skipHistory = false) {
+      const prevView = currentView;
       currentView = viewName;
+      if (!skipHistory && currentSessionUser?.role === "student" && viewName !== prevView) {
+        try { history.pushState({ portal: "student", view: viewName }, "", "#" + viewName); } catch (e) {}
+      }
+      saveSessionState();
       ["dashboard", "chapters", "builder", "runner", "review", "bank", "lectures"].forEach(v => {
         const el = document.getElementById("view-" + v);
         if (el) el.classList.toggle("hidden", v !== viewName);
@@ -1902,7 +2014,12 @@
       const chapters = [...new Set(qs.map(q => q.chapter))];
       const baseEx = ["Exercise I (Conceptual)", "Exercise II (PYQ)", "Exercise III(A) (NCERT)", "Exercise III(B) (Analytical)", "Exercise IV (Assertion & Reason)", "PYQ Only", "AIPMT", "NEET", "AIIMS"];
       const allEx = [...baseEx, ...[...new Set(qs.map(q => q.exercise))].filter(e => !baseEx.includes(e))];
-      const subtopics = [...new Set(qs.map(q => q.subtopic))];
+      const chapterScopedQs = builderState.chapters.size > 0
+        ? qs.filter(q => builderState.chapters.has(q.chapter))
+        : qs;
+      const subtopics = [...new Set(chapterScopedQs.map(q => q.subtopic))];
+      // Prune any selected subtopics that do not belong to the currently selected chapter(s)
+      [...builderState.subtopics].forEach(s => { if (!subtopics.includes(s)) builderState.subtopics.delete(s); });
       const mistakeTags = getAllMistakeTagNames();
       const statuses = [
         { id: "all", label: "All Questions" },
@@ -1918,7 +2035,7 @@
         if (["AIPMT", "NEET", "AIIMS"].includes(v)) return qs.filter(q => q.tags.includes(v)).length;
         return qs.filter(q => q.exercise === v).length;
       });
-      renderChipGroup("builderSubtopics", subtopics, builderState.subtopics, v => qs.filter(q => q.subtopic === v).length);
+      renderChipGroup("builderSubtopics", subtopics, builderState.subtopics, v => chapterScopedQs.filter(q => q.subtopic === v).length);
       renderChipGroup("builderMistakeTags", mistakeTags, builderState.mistakeTags, v => qs.filter(q => (bucket.meta[q.id]?.mistakeTags || []).includes(v)).length);
 
       const statusWrap = document.getElementById("builderStatus");
@@ -2503,16 +2620,27 @@
 
     function populateBankDropdowns() {
       const qs = getAllQuestions();
+      const chSel = document.getElementById("bankChapterFilter");
       const exSel = document.getElementById("bankExerciseFilter");
       const subSel = document.getElementById("bankSubtopicFilter");
       const misSel = document.getElementById("bankMistakeFilter");
+      const prevCh = chSel.value || "all";
       const prevEx = exSel.value || "all";
       const prevSub = subSel.value || "all";
 
-      exSel.innerHTML = `<option value="all">All Exercises</option><option value="PYQ">PYQ Only</option>` + [...new Set(qs.map(q => q.exercise))].map(e => `<option value="${escapeHtml(e)}">${escapeHtml(e)}</option>`).join("");
-      exSel.value = prevEx;
-      subSel.innerHTML = `<option value="all">All Subtopics</option>` + [...new Set(qs.map(q => q.subtopic))].map(s => `<option value="${escapeHtml(s)}">${escapeHtml(s)}</option>`).join("");
-      subSel.value = prevSub;
+      const chapters = [...new Set(qs.map(q => q.chapter))];
+      chSel.innerHTML = `<option value="all">All Chapters</option>` + chapters.map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join("");
+      chSel.value = chapters.includes(prevCh) ? prevCh : "all";
+
+      const scopedQs = chSel.value === "all" ? qs : qs.filter(q => q.chapter === chSel.value);
+      const exercises = [...new Set(scopedQs.map(q => q.exercise))];
+      exSel.innerHTML = `<option value="all">All Exercises</option><option value="PYQ">PYQ Only</option>` + exercises.map(e => `<option value="${escapeHtml(e)}">${escapeHtml(e)}</option>`).join("");
+      exSel.value = (prevEx === "all" || prevEx === "PYQ" || exercises.includes(prevEx)) ? prevEx : "all";
+
+      const subtopics = [...new Set(scopedQs.map(q => q.subtopic))];
+      subSel.innerHTML = `<option value="all">All Subtopics${chSel.value !== "all" ? " (in Chapter)" : ""}</option>` + subtopics.map(s => `<option value="${escapeHtml(s)}">${escapeHtml(s)}</option>`).join("");
+      subSel.value = subtopics.includes(prevSub) ? prevSub : "all";
+
       misSel.innerHTML = `<option value="all">All Questions</option><option value="any_mistake">Any Tagged Mistake</option><option value="bookmarked">Bookmarked Only</option>` + getAllMistakeTagNames().map(t => `<option value="${escapeHtml(t)}">${escapeHtml(t)}</option>`).join("");
       misSel.value = activeMistakeTab;
     }
@@ -2521,11 +2649,13 @@
       const qs = getAllQuestions();
       const bucket = getActiveStudentBucket();
       const search = document.getElementById("bankSearchInput").value.trim().toLowerCase();
+      const ch = document.getElementById("bankChapterFilter").value;
       const ex = document.getElementById("bankExerciseFilter").value;
       const sub = document.getElementById("bankSubtopicFilter").value;
       const mis = document.getElementById("bankMistakeFilter").value;
 
       return qs.filter(q => {
+        if (ch !== "all" && q.chapter !== ch) return false;
         if (ex === "PYQ" && !q.isPyq) return false;
         if (ex !== "all" && ex !== "PYQ" && q.exercise !== ex) return false;
         if (sub !== "all" && q.subtopic !== sub) return false;
@@ -2620,7 +2750,7 @@
       });
     });
     document.getElementById("bankMistakeFilter").addEventListener("change", e => { activeMistakeTab = e.target.value; bankPage = 1; renderBank(); });
-    ["bankSearchInput", "bankExerciseFilter", "bankSubtopicFilter", "bankShowAnswersCheck"].forEach(id => {
+    ["bankSearchInput", "bankChapterFilter", "bankExerciseFilter", "bankSubtopicFilter", "bankShowAnswersCheck"].forEach(id => {
       document.getElementById(id).addEventListener("input", () => { bankPage = 1; renderBank(); });
       document.getElementById(id).addEventListener("change", () => { bankPage = 1; renderBank(); });
     });
@@ -2675,8 +2805,13 @@
     let selectedPaperQIds = new Set();
     let addQCallback = null;
 
-    function switchAdminTab(tab) {
+    function switchAdminTab(tab, skipHistory = false) {
+      const prevTab = currentAdminTab;
       currentAdminTab = tab;
+      if (!skipHistory && currentSessionUser?.role === "admin" && tab !== prevTab) {
+        try { history.pushState({ portal: "admin", tab }, "", "#admin-" + tab); } catch (e) {}
+      }
+      saveSessionState();
       ["students", "qbank", "papers", "lectures", "audit", "golive"].forEach(t => {
         const el = document.getElementById("aview-" + t);
         if (el) el.classList.toggle("hidden", t !== tab);
@@ -2688,11 +2823,21 @@
       });
       document.getElementById("adminMobileNav").classList.add("hidden");
 
-      if (tab === "students") renderAdminStudents();
+      if (tab === "students") {
+        renderAdminStudents();
+        if (db.firebaseUrl && firebaseSession && currentSessionUser?.role === "admin") {
+          pullFromFirebaseForSession(true).then(() => renderAdminStudents());
+        }
+      }
       if (tab === "qbank") renderAdminQbank();
       if (tab === "papers") renderAdminPapers();
       if (tab === "lectures") renderAdminLectures();
-      if (tab === "audit") renderAdminAudit();
+      if (tab === "audit") {
+        renderAdminAudit();
+        if (db.firebaseUrl && firebaseSession && currentSessionUser?.role === "admin") {
+          pullFromFirebaseForSession(true).then(() => renderAdminAudit());
+        }
+      }
       if (tab === "golive") { renderAdminGoLive(); renderAdminPatches(); }
     }
 
@@ -2929,9 +3074,20 @@ ${JSON.stringify({ platform: "BioPrep with Dr.Harish", exportedAt: new Date().to
         showToast(`Registered ${name} (${id})`, "emerald");
       }
       db.students.push(studObj);
-      saveDB(true);
+      saveDB(true, "students");
+      if (activeCloudSyncPromise) { try { await activeCloudSyncPromise; } catch (e) {} }
       ["newStudName", "newStudId", "newStudPass"].forEach(i => document.getElementById(i).value = "");
       renderAdminStudents();
+    });
+
+    document.getElementById("refreshStudentsCloudBtn").addEventListener("click", async () => {
+      if (!db.firebaseUrl || !firebaseSession) { showToast("Not connected to Firebase Cloud", "amber"); return; }
+      const btn = document.getElementById("refreshStudentsCloudBtn");
+      btn.disabled = true; btn.textContent = "Syncing...";
+      await pullFromFirebaseForSession(true);
+      renderAdminStudents();
+      btn.disabled = false; btn.textContent = "Refresh Live Data";
+      showToast("Latest student data synced from cloud!", "emerald");
     });
 
     // --- ADMIN TAB 2: MASTER QUESTION BANK ---
@@ -3294,7 +3450,7 @@ ${JSON.stringify({ platform: "BioPrep with Dr.Harish", exportedAt: new Date().to
         : "Status: Running in local browser storage mode.";
     }
 
-    async function syncToFirebase() {
+    async function syncToFirebase(scope = "all") {
       if (!db.firebaseUrl) return;
       const base = db.firebaseUrl.replace(/\/+$/, "");
       const logEl = document.getElementById("cloudSyncLog");
@@ -3303,37 +3459,51 @@ ${JSON.stringify({ platform: "BioPrep with Dr.Harish", exportedAt: new Date().to
           const token = await getValidIdToken();
           const q = `?auth=${encodeURIComponent(token)}`;
           if (currentSessionUser?.role === "admin") {
-            const sharedPayload = {
-              customQuestions: db.customQuestions,
-              officialPapers: db.officialPapers,
-              lectures: db.lectures,
-              announcement: db.announcement,
-              patches: db.patches
-            };
-            const sanitizedRoster = db.students.map(({ pass, ...rest }) => rest);
-            const [r1, r2] = await Promise.all([
-              fetch(`${base}/shared.json${q}`, { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(sharedPayload) }),
-              fetch(`${base}/admin/students.json${q}`, { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(sanitizedRoster) })
-            ]);
-            if (!r1.ok || !r2.ok) throw new Error("HTTP " + (!r1.ok ? r1.status : r2.status) + " (Check Firebase Security Rules)");
+            const reqs = [];
+            if (scope === "all" || scope === "shared") {
+              const sharedPayload = {
+                customQuestions: db.customQuestions,
+                officialPapers: db.officialPapers,
+                lectures: db.lectures,
+                announcement: db.announcement,
+                patches: db.patches
+              };
+              reqs.push(fetch(`${base}/shared.json${q}`, { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(sharedPayload) }));
+            }
+            if (scope === "all" || scope === "students") {
+              const sanitizedRoster = db.students.map(({ pass, ...rest }) => rest);
+              reqs.push(fetch(`${base}/admin/students.json${q}`, { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(sanitizedRoster) }));
+            }
+            const results = await Promise.all(reqs);
+            const failed = results.find(r => !r.ok);
+            if (failed) throw new Error("HTTP " + failed.status + " (Check Firebase Security Rules)");
           } else if (currentSessionUser?.role === "student") {
             const bucket = ensureStudentBucket(currentSessionUser.id);
-            const profile = { id: currentSessionUser.id, name: currentSessionUser.name, batch: currentSessionUser.batch || "NEET 2027", uid: firebaseSession.uid, email: firebaseSession.email };
+            const profile = {
+              id: currentSessionUser.id,
+              name: currentSessionUser.name,
+              batch: currentSessionUser.batch || "NEET 2027",
+              uid: firebaseSession.uid,
+              email: firebaseSession.email
+            };
             const r = await fetch(`${base}/users/${firebaseSession.uid}.json${q}`, {
               method: "PUT",
               headers: { "Content-Type": "application/json" },
               body: JSON.stringify({ profile, data: bucket })
             });
-            if (!r.ok) throw new Error("HTTP " + r.status);
+            if (!r.ok) throw new Error("HTTP " + r.status + " (Check Firebase Security Rules)");
           }
           if (logEl) logEl.textContent = `Strict Auth synced at ${new Date().toLocaleTimeString()} (Admin UID: ${db.firebaseAdminUid || "verified"})`;
-          return;
+          return true;
         }
         const res = await fetch(`${base}/bioprep_dr_harish.json`, { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(db) });
         if (!res.ok) throw new Error("HTTP " + res.status);
         if (logEl) logEl.textContent = `Synced to cloud at ${new Date().toLocaleTimeString()}`;
+        return true;
       } catch (err) {
         if (logEl) logEl.textContent = `Cloud sync failed (${err.message}). Local data is safely saved.`;
+        showToast("Cloud save failed: " + err.message, "rose");
+        return false;
       }
     }
 
@@ -3664,8 +3834,55 @@ ${JSON.stringify({ platform: "BioPrep with Dr.Harish", exportedAt: new Date().to
     const todayStr = new Date().toISOString().slice(0, 10);
     const lecDateEl = document.getElementById("lecDateInput");
     if (lecDateEl) lecDateEl.value = todayStr;
-    loadDB();
-    showAuthPage();
+    window.addEventListener("popstate", e => {
+      if (!currentSessionUser) return;
+      const st = e.state;
+      if (currentSessionUser.role === "student") {
+        const target = (st && st.portal === "student" && st.view) ? st.view : "dashboard";
+        if (target === "runner" && !activeTest) { switchView("dashboard", true); return; }
+        switchView(target, true);
+      } else if (currentSessionUser.role === "admin") {
+        const target = (st && st.portal === "admin" && st.tab) ? st.tab : "students";
+        switchAdminTab(target, true);
+      }
+    });
+
+    async function initApp() {
+      loadDB();
+      let saved = null;
+      try {
+        const raw = localStorage.getItem(SESSION_KEY);
+        if (raw) saved = JSON.parse(raw);
+      } catch (e) {}
+
+      if (saved && saved.user) {
+        if (db.strictAuthMode && db.firebaseApiKey && db.firebaseUrl) {
+          if (saved.firebaseSession && saved.firebaseSession.refreshToken) {
+            firebaseSession = saved.firebaseSession;
+            try {
+              await getValidIdToken();
+              const isAdmin = Boolean(db.firebaseAdminUid && firebaseSession.uid === db.firebaseAdminUid);
+              await pullFromFirebaseForSession(isAdmin);
+              if (isAdmin) {
+                enterAdminPortal(saved.lastAdminTab || "students");
+              } else {
+                const matched = db.students.find(s => s.uid === firebaseSession.uid || s.id.toLowerCase() === String(saved.user.id || "").toLowerCase()) || saved.user;
+                enterStudentPortal(matched, saved.lastView || "dashboard");
+              }
+              return;
+            } catch (err) {
+              clearSessionState();
+            }
+          }
+        } else {
+          if (saved.user.role === "admin") { enterAdminPortal(saved.lastAdminTab || "students"); return; }
+          if (saved.user.role === "student") { enterStudentPortal(saved.user, saved.lastView || "dashboard"); return; }
+        }
+      }
+      showAuthPage(false);
+    }
+
+    initApp();
   </script>
 </body>
 </html>
