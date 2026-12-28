@@ -117,9 +117,15 @@
       </div>
 
       <div class="p-6 sm:p-7 space-y-5">
-        <div class="text-center">
-          <h2 class="text-base font-bold text-slate-900">Candidate &amp; Admin Sign In</h2>
-          <p class="text-xs text-slate-500 mt-0.5">Enter your assigned User ID and Password to open your portal</p>
+        <div class="text-center space-y-2.5">
+          <div>
+            <h2 id="loginHeading" class="text-base font-bold text-slate-900">Candidate &amp; Admin Sign In</h2>
+            <p id="loginSubheading" class="text-xs text-slate-500 mt-0.5">Enter your assigned User ID and Password to open your portal</p>
+          </div>
+          <div class="inline-flex p-1 rounded-xl bg-slate-100 border border-slate-200 text-xs font-bold">
+            <button type="button" id="loginModeMainBtn" class="px-3 py-1.5 rounded-lg bg-white text-indigo-700 shadow-xs transition">Student / Admin</button>
+            <button type="button" id="loginModeParentBtn" class="px-3 py-1.5 rounded-lg text-slate-500 hover:text-slate-800 transition">👨‍👩‍👧 Parent Portal</button>
+          </div>
         </div>
 
         <form id="loginForm" class="space-y-4">
@@ -833,6 +839,7 @@
           <button data-anav="qbank" class="anav-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition">Question Bank</button>
           <button data-anav="papers" class="anav-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition">Create Tests</button>
           <button data-anav="lectures" class="anav-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition">Lectures</button>
+          <button data-anav="notes" class="anav-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition">Notes</button>
           <button data-anav="audit" class="anav-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition">Live &amp; Proctoring</button>
           <button data-anav="golive" class="anav-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition text-emerald-300">Go Live &amp; Patch</button>
         </nav>
@@ -856,7 +863,8 @@
         <button data-anav="qbank" class="anav-btn px-3 py-1.5 rounded-lg text-xs font-semibold">Q-Bank</button>
         <button data-anav="papers" class="anav-btn px-3 py-1.5 rounded-lg text-xs font-semibold">Create Tests</button>
         <button data-anav="lectures" class="anav-btn px-3 py-1.5 rounded-lg text-xs font-semibold">Lectures</button>
-        <button data-anav="audit" class="anav-btn px-3 py-1.5 rounded-lg text-xs font-semibold">Audit</button>
+        <button data-anav="notes" class="anav-btn px-3 py-1.5 rounded-lg text-xs font-semibold">Notes</button>
+        <button data-anav="audit" class="anav-btn px-3 py-1.5 rounded-lg text-xs font-semibold">Live &amp; Proctoring</button>
         <button data-anav="golive" class="anav-btn px-3 py-1.5 rounded-lg text-xs font-semibold">Go Live &amp; Patch</button>
       </div>
     </header>
@@ -975,118 +983,158 @@
         <div id="adminQPagination" class="flex items-center justify-center gap-2 pt-2"></div>
       </section>
 
-      <!-- ADMIN TAB 3: CREATE TESTS FOR STUDENTS (PICK FROM QBANK + ADD NEW) -->
-      <section id="aview-papers" class="hidden space-y-6">
+      <!-- ADMIN TAB 3: QUESTION PAPER DESIGNER STUDIO -->
+      <section id="aview-papers" class="hidden space-y-5">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
-            <h1 class="text-2xl font-bold text-slate-900">Create Tests for Students</h1>
-            <p class="text-sm text-slate-500">Select exact questions from the Question Bank, add brand-new questions directly into the test, and publish</p>
+            <h1 class="text-2xl font-bold text-slate-900">Question Paper Designer &amp; Test Publisher</h1>
+            <p class="text-sm text-slate-500">Design a paper by blueprint quotas or hand-pick full questions, review your paper, then publish online or print as PDF</p>
           </div>
-          <button id="paperAddNewQBtn" class="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-slate-950 text-xs sm:text-sm font-extrabold shadow-sm">
-            + Add New Question to This Test
-          </button>
+          <div class="flex flex-wrap items-center gap-2">
+            <span id="pickerSelectedBadge" class="px-3 py-1.5 rounded-xl text-xs font-extrabold bg-indigo-100 text-indigo-800 border border-indigo-200">0 Qs · 0 Marks</span>
+            <button id="paperAddNewQBtn" type="button" class="px-3.5 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-slate-950 text-xs font-extrabold shadow-sm">
+              + Add New MCQ to Paper
+            </button>
+          </div>
         </div>
 
-        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-          <!-- Left: Automated Blueprint Builder + Full-Detail Manual Picker -->
-          <div class="lg:col-span-2 space-y-5">
-            <!-- Section A: Automated Blueprint Rules -->
-            <div class="bg-white rounded-2xl border border-indigo-200 p-5 shadow-sm space-y-3.5">
-              <div class="flex flex-wrap items-center justify-between gap-2">
-                <div>
-                  <h2 class="text-base font-bold text-slate-900">1. Automated Test Blueprint (Prescribed Quotas)</h2>
-                  <p class="text-xs text-slate-500">Prescribe exact question counts by Chapter, Chapter + Source, or Chapter + Source + Subtopic — then Auto-Pick randomly or Browse &amp; Pick manually</p>
-                </div>
-                <button id="addBlueprintRuleBtn" type="button" class="px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow-sm">+ Add Rule</button>
-              </div>
-              <div id="blueprintRulesList" class="space-y-2.5"></div>
-              <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-100">
-                <label class="flex items-center gap-2 text-xs font-semibold text-slate-700 cursor-pointer">
-                  <input id="blueprintIncludeTestOnly" type="checkbox" checked class="rounded accent-indigo-600 w-4 h-4" />
-                  Include 🔒 Test-Only questions in blueprint &amp; picker
-                </label>
-                <div class="flex flex-wrap items-center gap-2">
-                  <span id="blueprintTotalTarget" class="text-xs font-bold text-indigo-700">Target: 0 Qs</span>
-                  <button id="blueprintAutoBuildBtn" type="button" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-sm">🎲 Auto-Pick All Rules</button>
-                </div>
-              </div>
+        <!-- STEP 1: COMPACT PAPER DETAILS & SCHEDULE -->
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm space-y-3">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-extrabold uppercase tracking-wider text-indigo-700">Step 1 · Test Details &amp; Schedule</span>
+            <label class="flex items-center gap-1.5 text-xs font-semibold text-slate-600 cursor-pointer">
+              <input id="blueprintIncludeTestOnly" type="checkbox" checked class="rounded accent-indigo-600 w-3.5 h-3.5" />
+              Include 🔒 Test-Only Qs
+            </label>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-2.5">
+            <div class="lg:col-span-2">
+              <label class="block text-[11px] font-semibold text-slate-600 mb-1">Test Title *</label>
+              <input id="paperTitleInput" type="text" placeholder="e.g., Respiratory System Grand Test #2" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-xs sm:text-sm" />
             </div>
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-600 mb-1">Duration (min)</label>
+              <input id="paperDurationInput" type="number" min="5" max="200" value="30" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-xs sm:text-sm font-bold" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-600 mb-1">Assign To</label>
+              <select id="paperAssignSelect" class="w-full px-2.5 py-2 rounded-lg border border-slate-300 text-xs bg-white"></select>
+            </div>
+            <div>
+              <label class="block text-[11px] font-semibold text-indigo-800 mb-1">Window Opens (Optional)</label>
+              <input id="paperWindowStartInput" type="datetime-local" class="w-full px-2 py-2 rounded-lg border border-indigo-200 bg-indigo-50/40 text-[11px]" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-semibold text-indigo-800 mb-1">Window Closes (Deadline)</label>
+              <input id="paperWindowEndInput" type="datetime-local" class="w-full px-2 py-2 rounded-lg border border-indigo-200 bg-indigo-50/40 text-[11px]" />
+            </div>
+          </div>
+          <div class="flex flex-wrap items-center gap-4 pt-1 text-xs font-semibold text-slate-700">
+            <label class="flex items-center gap-2 cursor-pointer">
+              <input id="paperProctorCheck" type="checkbox" checked class="rounded accent-indigo-600 w-4 h-4" />
+              Enable Webcam, Keyboard &amp; Tab-Switch Proctoring (5-Warning Lock)
+            </label>
+            <label class="flex items-center gap-2 cursor-pointer">
+              <input id="paperShuffleCheck" type="checkbox" class="rounded accent-indigo-600 w-4 h-4" />
+              Shuffle Question Order on Publish
+            </label>
+          </div>
+        </div>
 
-            <!-- Section B: Full-Detail Question Picker (Stem + All 4 Options + Correct Answer) -->
-            <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-4">
-              <div class="flex flex-wrap items-center justify-between gap-2">
-                <h2 class="text-base font-bold text-slate-900">2. Manual Question Picker (Full Questions, Options &amp; Answers)</h2>
-                <span id="pickerSelectedBadge" class="px-3 py-1 rounded-full text-xs font-bold bg-indigo-100 text-indigo-700">0 selected</span>
-              </div>
-
-              <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2">
-                <select id="pickerChapFilter" class="px-2.5 py-2 rounded-lg border border-slate-300 text-xs bg-white"></select>
-                <select id="pickerSrcFilter" class="px-2.5 py-2 rounded-lg border border-slate-300 text-xs bg-white"></select>
-                <select id="pickerExFilter" class="px-2.5 py-2 rounded-lg border border-slate-300 text-xs bg-white"></select>
-                <select id="pickerSubFilter" class="px-2.5 py-2 rounded-lg border border-slate-300 text-xs bg-white"></select>
-              </div>
-              <div class="flex flex-wrap items-center gap-2 text-xs">
-                <input id="pickerSearch" type="text" placeholder="Search question text, options, PYQ tag..." class="flex-1 min-w-44 px-3 py-1.5 rounded-lg border border-slate-300 text-xs" />
-                <button id="pickerSelectFilteredBtn" class="px-3 py-1.5 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-semibold">Select All Filtered</button>
-                <button id="pickerAutoPickBtn" class="px-3 py-1.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 font-semibold">Pick 20 Random</button>
-                <button id="pickerClearBtn" class="px-3 py-1.5 rounded-lg border border-slate-200 hover:bg-slate-100 text-slate-600 font-semibold">Clear Selection</button>
-              </div>
-
-              <div id="pickerQuestionList" class="max-h-[34rem] overflow-y-auto space-y-3 pr-1 border-t border-slate-100 pt-3"></div>
+        <!-- STEP 2: 3-TAB PAPER DESIGNER WORKSPACE -->
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+          <!-- Mode Tabs -->
+          <div class="flex flex-wrap items-center justify-between gap-2 px-4 sm:px-5 pt-4 pb-3 border-b border-slate-200 bg-slate-50/70">
+            <div class="inline-flex p-1 rounded-xl bg-slate-200/70 gap-1 text-xs font-bold">
+              <button type="button" data-pdtab="blueprint" class="pd-tab-btn px-3.5 py-2 rounded-lg bg-white text-indigo-700 shadow-xs transition">⚡ 1. Blueprint (Auto-Fill)</button>
+              <button type="button" data-pdtab="browse" class="pd-tab-btn px-3.5 py-2 rounded-lg text-slate-600 hover:text-slate-900 transition">🔍 2. Browse &amp; Hand-Pick</button>
+              <button type="button" data-pdtab="review" class="pd-tab-btn px-3.5 py-2 rounded-lg text-slate-600 hover:text-slate-900 transition">📋 3. Review Paper (<span id="pdReviewTabCount">0</span>)</button>
+            </div>
+            <div class="flex items-center gap-2">
+              <button id="pickerClearBtn" type="button" class="px-3 py-1.5 rounded-lg border border-rose-200 bg-white hover:bg-rose-50 text-rose-600 text-xs font-bold">Clear Paper</button>
             </div>
           </div>
 
-          <!-- Right: Test Details, Publish & Printable Question Paper -->
-          <div class="space-y-4">
-            <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-4">
-              <h2 class="text-base font-bold text-slate-900">3. Test Settings, Publish &amp; Print</h2>
-              <div>
-                <label class="block text-xs font-semibold text-slate-600 mb-1">Test Title</label>
-                <input id="paperTitleInput" type="text" placeholder="e.g., Respiratory System Grand Test #2" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm" />
-              </div>
-              <div class="grid grid-cols-2 gap-3">
-                <div>
-                  <label class="block text-xs font-semibold text-slate-600 mb-1">Duration (min)</label>
-                  <input id="paperDurationInput" type="number" min="5" max="200" value="30" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm font-semibold" />
-                </div>
-                <div>
-                  <label class="block text-xs font-semibold text-slate-600 mb-1">Assign To</label>
-                  <select id="paperAssignSelect" class="w-full px-2.5 py-2 rounded-lg border border-slate-300 text-xs bg-white"></select>
-                </div>
-              </div>
-              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 bg-indigo-50/60 p-3 rounded-xl border border-indigo-100">
-                <div>
-                  <label class="block text-[11px] font-bold text-indigo-900 mb-1">Attempt Window Opens (Optional)</label>
-                  <input id="paperWindowStartInput" type="datetime-local" class="w-full px-2.5 py-1.5 rounded-lg border border-indigo-200 bg-white text-xs" />
-                </div>
-                <div>
-                  <label class="block text-[11px] font-bold text-indigo-900 mb-1">Attempt Window Closes (Deadline)</label>
-                  <input id="paperWindowEndInput" type="datetime-local" class="w-full px-2.5 py-1.5 rounded-lg border border-indigo-200 bg-white text-xs" />
-                </div>
-              </div>
-              <label class="flex items-center gap-2 text-xs font-semibold text-slate-700 cursor-pointer bg-slate-50 p-2.5 rounded-xl border border-slate-200">
-                <input id="paperProctorCheck" type="checkbox" checked class="rounded accent-indigo-600 w-4 h-4" />
-                Enable Webcam, Keyboard &amp; Tab-Switch Proctoring (5-Warning Auto-Lock)
-              </label>
-              <label class="flex items-center gap-2 text-xs font-semibold text-slate-700 cursor-pointer bg-slate-50 p-2.5 rounded-xl border border-slate-200">
-                <input id="paperShuffleCheck" type="checkbox" class="rounded accent-indigo-600 w-4 h-4" />
-                Shuffle Question Order on Publish
-              </label>
-              <div class="space-y-2">
-                <button id="publishPaperBtn" class="w-full py-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-bold shadow-sm">
-                  🚀 Publish Official Online Test
-                </button>
-                <button id="printSelectedPaperBtn" type="button" class="w-full py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold shadow-sm">
-                  🖨️ Generate Printable Question Paper (PDF)
-                </button>
-              </div>
+          <!-- TAB A: SMART BLUEPRINT BUILDER -->
+          <div id="pdPanel-blueprint" class="p-4 sm:p-5 space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <p class="text-xs text-slate-500">Add one or more rows below to prescribe how many questions to pull from each Chapter, Source (Module / MTG), Subtype, or Subtopic.</p>
+              <button id="addBlueprintRuleBtn" type="button" class="px-3.5 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow-sm">+ Add Chapter / Topic Rule</button>
             </div>
 
-            <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-3">
-              <h2 class="text-sm font-bold text-slate-900">Published Official Tests</h2>
-              <div id="adminPapersList" class="space-y-2.5"></div>
+            <div id="blueprintRulesList" class="space-y-2.5"></div>
+
+            <div class="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-slate-100 bg-slate-50/70 -mx-4 sm:-mx-5 px-4 sm:px-5 py-3">
+              <div class="space-y-0.5">
+                <div id="blueprintTotalTarget" class="text-sm font-extrabold text-indigo-700">Blueprint Target: 0 Qs (0 Marks)</div>
+                <div id="blueprintSummaryChips" class="flex flex-wrap gap-1.5 text-[11px]"></div>
+              </div>
+              <div class="flex flex-wrap items-center gap-2">
+                <button id="blueprintAddAllBtn" type="button" class="px-3.5 py-2 rounded-xl border border-emerald-300 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 text-xs font-bold">+ Add Rules to Current Paper</button>
+                <button id="blueprintAutoBuildBtn" type="button" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-sm">⚡ Auto-Build Full Paper</button>
+              </div>
             </div>
           </div>
+
+          <!-- TAB B: BROWSE & HAND-PICK (FULL QUESTION + OPTIONS + ANSWER) -->
+          <div id="pdPanel-browse" class="hidden p-4 sm:p-5 space-y-4">
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2">
+              <select id="pickerChapFilter" class="px-2.5 py-2 rounded-lg border border-slate-300 text-xs font-semibold bg-white"></select>
+              <select id="pickerSrcFilter" class="px-2.5 py-2 rounded-lg border border-slate-300 text-xs font-semibold bg-white"></select>
+              <select id="pickerExFilter" class="px-2.5 py-2 rounded-lg border border-slate-300 text-xs font-semibold bg-white"></select>
+              <select id="pickerSubFilter" class="px-2.5 py-2 rounded-lg border border-slate-300 text-xs font-semibold bg-white"></select>
+              <select id="pickerSelStateFilter" class="px-2.5 py-2 rounded-lg border border-slate-300 text-xs font-semibold bg-white">
+                <option value="all">Show: All Matching</option>
+                <option value="selected">✓ Selected Only</option>
+                <option value="unselected">○ Unselected Only</option>
+              </select>
+            </div>
+            <div class="flex flex-wrap items-center gap-2 text-xs">
+              <input id="pickerSearch" type="text" placeholder="Search question text, options, PYQ year..." class="flex-1 min-w-44 px-3 py-2 rounded-lg border border-slate-300 text-xs" />
+              <span id="pickerFilteredCountBadge" class="px-2.5 py-1.5 rounded-lg bg-slate-100 text-slate-700 font-bold">0 matching</span>
+              <button id="pickerSelectFilteredBtn" type="button" class="px-3 py-1.5 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-bold">Select All Filtered</button>
+              <div class="inline-flex items-center gap-1 bg-emerald-50 border border-emerald-200 rounded-lg px-2 py-1">
+                <span class="text-emerald-800 font-bold">Random:</span>
+                <input id="pickerRandomCountInput" type="number" min="1" max="180" value="15" class="w-12 px-1.5 py-0.5 rounded border border-emerald-300 bg-white text-center font-bold text-xs" />
+                <button id="pickerAutoPickBtn" type="button" class="px-2 py-0.5 rounded bg-emerald-600 hover:bg-emerald-700 text-white font-bold">Pick</button>
+              </div>
+            </div>
+            <div id="pickerQuestionList" class="max-h-[34rem] overflow-y-auto space-y-3 pr-1 border-t border-slate-100 pt-3"></div>
+          </div>
+
+          <!-- TAB C: REVIEW SELECTED PAPER (REORDER / INSPECT / REMOVE) -->
+          <div id="pdPanel-review" class="hidden p-4 sm:p-5 space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div id="paperChapterBreakdownChips" class="flex flex-wrap gap-1.5 text-xs"></div>
+              <button id="paperShuffleSelectedNowBtn" type="button" class="px-3 py-1.5 rounded-lg border border-indigo-200 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-bold">🔀 Shuffle Selected Order</button>
+            </div>
+            <div id="selectedPaperReviewList" class="max-h-[34rem] overflow-y-auto space-y-3 pr-1"></div>
+          </div>
+
+          <!-- STICKY ACTION BAR: PUBLISH ONLINE OR PRINT PDF -->
+          <div class="px-4 sm:px-5 py-3.5 bg-slate-900 text-white flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div class="space-y-0.5">
+              <div id="paperTrayStatusText" class="text-sm font-extrabold">0 Questions Selected · 0 Max Marks (+4 / -1)</div>
+              <div class="text-[11px] text-slate-300">Review your paper in Tab 3 anytime, then publish to students or download a print-ready NEET PDF.</div>
+            </div>
+            <div class="flex flex-wrap items-center gap-2 shrink-0">
+              <button id="printSelectedPaperBtn" type="button" class="px-4 py-2.5 rounded-xl bg-white hover:bg-slate-100 text-slate-900 text-xs font-extrabold shadow-sm transition">
+                🖨️ Printable Question Paper (PDF)
+              </button>
+              <button id="publishPaperBtn" type="button" class="px-5 py-2.5 rounded-xl bg-indigo-500 hover:bg-indigo-400 text-white text-xs sm:text-sm font-extrabold shadow-sm transition">
+                🚀 Publish Official Online Test
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- PUBLISHED OFFICIAL TESTS LIST -->
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-3">
+          <div class="flex items-center justify-between">
+            <h2 class="text-base font-bold text-slate-900">Published Official Tests</h2>
+            <span class="text-xs text-slate-400">Print PDF, assign a shuffled retest, or remove</span>
+          </div>
+          <div id="adminPapersList" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
         </div>
       </section>
 
@@ -1153,12 +1201,17 @@
           </div>
         </div>
 
-        <!-- Admin: Upload Shared Chapter PDF Notes (Module / LMR / Lecture Notes) -->
+      </section>
+
+      <!-- ADMIN TAB: CHAPTER PDF NOTES MANAGER -->
+      <section id="aview-notes" class="hidden space-y-5">
+        <div>
+          <h1 class="text-2xl font-bold text-slate-900">Chapter Notes &amp; Study Material (Shared with Students)</h1>
+          <p class="text-sm text-slate-500">Upload Module PDFs, LMR sheets, Lecture Notes, or paste Google Drive links — published notes appear instantly in every student's Notes tab under the selected NCERT chapter</p>
+        </div>
+
         <div class="bg-white rounded-2xl border border-indigo-200 p-5 shadow-sm space-y-4">
-          <div>
-            <h2 class="text-base font-bold text-slate-900">Upload Chapter PDF Notes (Shared with Students)</h2>
-            <p class="text-xs text-slate-500">Select the NCERT chapter and note type (Module, LMR, Lecture Notes, etc.) — students can view and download them from their Notes tab</p>
-          </div>
+          <h2 class="text-base font-bold text-slate-900">Upload New Chapter PDF / Note</h2>
           <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3">
             <div>
               <label class="block text-[11px] font-semibold text-slate-600 mb-1">NCERT Chapter *</label>
@@ -1187,6 +1240,13 @@
           <div class="flex flex-col sm:flex-row gap-2.5">
             <input id="adminNotePdfUrl" type="url" placeholder="Or paste Google Drive / Direct PDF link (recommended for large >4 MB modules)..." class="flex-1 px-3 py-2 rounded-lg border border-slate-300 text-xs" />
             <button id="uploadAdminNoteBtn" class="px-5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow-sm transition whitespace-nowrap">+ Publish Chapter PDF</button>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h2 class="text-base font-bold text-slate-900">Published Chapter Notes</h2>
+            <span class="text-xs text-slate-400">Visible to all students in their Notes tab</span>
           </div>
           <div id="adminSharedNotesList" class="space-y-2"></div>
         </div>
@@ -1730,6 +1790,8 @@
         ...s,
         qIds: normalizeArray(s?.qIds),
         answers: (s?.answers && typeof s.answers === "object") ? s.answers : {},
+        marked: (s?.marked && typeof s.marked === "object") ? s.marked : {},
+        qTimes: (s?.qTimes && typeof s.qTimes === "object") ? s.qTimes : {},
         proctorEvents: normalizeArray(s?.proctorEvents),
         snapshots: normalizeArray(s?.snapshots),
         violationLog: normalizeArray(s?.violationLog)
@@ -1926,8 +1988,16 @@
       try { localStorage.removeItem(SESSION_KEY); } catch (e) {}
     }
 
+    let loginMode = "main"; // "main" | "parent"
+    let parentLivePollTimer = null;
+
+    function stopParentPolling() {
+      if (parentLivePollTimer) { clearInterval(parentLivePollTimer); parentLivePollTimer = null; }
+    }
+
     function showAuthPage(clearSaved = false) {
       stopProctoring();
+      stopParentPolling();
       if (timerInterval) clearInterval(timerInterval);
       activeTest = null;
       currentSessionUser = null;
@@ -1936,6 +2006,7 @@
       document.getElementById("view-login").classList.remove("hidden");
       document.getElementById("studentShell").classList.add("hidden");
       document.getElementById("adminShell").classList.add("hidden");
+      document.getElementById("parentShell")?.classList.add("hidden");
       document.getElementById("loginUserId").value = "";
       document.getElementById("loginPassword").value = "";
       document.getElementById("loginError").classList.add("hidden");
@@ -1947,8 +2018,10 @@
     function enterStudentPortal(student, initialView = "dashboard") {
       currentSessionUser = { role: "student", ...student };
       ensureStudentBucket(student.id);
+      stopParentPolling();
       document.getElementById("view-login").classList.add("hidden");
       document.getElementById("adminShell").classList.add("hidden");
+      document.getElementById("parentShell")?.classList.add("hidden");
       document.getElementById("studentShell").classList.remove("hidden");
       document.getElementById("studentHeaderSub").textContent = `${student.name} · ID ${student.id}`;
       document.getElementById("dashWelcomeTitle").textContent = `Welcome back, ${student.name.split(" ")[0]}`;
@@ -1959,15 +2032,287 @@
     }
 
     function enterAdminPortal(initialTab = "students") {
+      stopParentPolling();
       currentSessionUser = { role: "admin", ...ADMIN_CREDS };
       document.getElementById("view-login").classList.add("hidden");
       document.getElementById("studentShell").classList.add("hidden");
+      document.getElementById("parentShell")?.classList.add("hidden");
       document.getElementById("adminShell").classList.remove("hidden");
       updateCloudBadge();
       try { history.replaceState({ portal: "admin", tab: "students" }, "", "#admin-students"); } catch (e) {}
       switchAdminTab(initialTab, initialTab === "students");
       saveSessionState();
     }
+
+    function enterParentPortal(student) {
+      stopProctoring();
+      stopParentPolling();
+      if (timerInterval) clearInterval(timerInterval);
+      activeTest = null;
+      currentSessionUser = { role: "parent", studentId: student.id, ...student };
+      ensureStudentBucket(student.id);
+      document.getElementById("view-login").classList.add("hidden");
+      document.getElementById("studentShell").classList.add("hidden");
+      document.getElementById("adminShell").classList.add("hidden");
+      document.getElementById("parentShell").classList.remove("hidden");
+      document.getElementById("parentHeaderSub").textContent = `Parent Portal (Read-Only) · Monitoring ${student.name}`;
+      document.getElementById("parentWelcomeTitle").textContent = `${student.name} — Daily Dashboard & Live Monitor`;
+      try { history.replaceState({ portal: "parent", studentId: student.id }, "", "#parent"); } catch (e) {}
+      renderParentPortal();
+      if (db.firebaseUrl && firebaseSession) {
+        parentLivePollTimer = setInterval(() => {
+          if (currentSessionUser?.role === "parent") {
+            pullFromFirebaseForSession(false).then(() => renderParentPortal());
+          }
+        }, 6000);
+      }
+      saveSessionState();
+    }
+
+    function renderParentPortal() {
+      if (!currentSessionUser || currentSessionUser.role !== "parent") return;
+      purgeExpiredProctoringImages(false);
+      const studentId = currentSessionUser.studentId || currentSessionUser.id;
+      const stud = db.students.find(s => s.id === studentId) || currentSessionUser;
+      const bucket = ensureStudentBucket(studentId);
+      const st = computeStudentStats(studentId);
+      const todayKey = getLocalDateKey();
+      const now = Date.now();
+
+      // 1. To-Do List aggregation
+      const adminAssigned = (db.adminTodos || [])
+        .filter(t => !t.assignedTo || t.assignedTo === "all" || t.assignedTo === studentId)
+        .map(t => {
+          const state = (bucket.adminTodoState || {})[t.id] || { status: "incomplete", note: "" };
+          return { id: t.id, title: t.title, dueDate: t.dueDate || "", by: "Teacher", status: state.status || "incomplete", note: state.note || "" };
+        });
+      const selfTodos = (bucket.todos || []).map(t => ({
+        id: t.id, title: t.title, dueDate: t.dueDate || "", by: "Student", status: t.status || "incomplete", note: t.note || ""
+      }));
+      const allTodos = [...adminAssigned, ...selfTodos];
+      const todoDone = allTodos.filter(t => t.status === "completed").length;
+      const todoPartial = allTodos.filter(t => t.status === "partial").length;
+      const todoPct = allTodos.length ? Math.round((todoDone / allTodos.length) * 100) : 0;
+
+      // 2. Daily Work History
+      const dayMap = {};
+      const ensureDay = (dKey) => {
+        if (!dKey) return null;
+        if (!dayMap[dKey]) dayMap[dKey] = { date: dKey, tests: 0, officialTests: 0, customTests: 0, qsSolved: 0, correct: 0, fcReviewed: 0 };
+        return dayMap[dKey];
+      };
+      ensureDay(todayKey);
+      normalizeArray(bucket.sessions).forEach(s => {
+        const dKey = s.date ? s.date.slice(0, 10) : "";
+        const d = ensureDay(dKey);
+        if (!d) return;
+        d.tests++;
+        if (s.paperId && !s.isPracticeRetake) d.officialTests++; else d.customTests++;
+        d.qsSolved += (s.correct || 0) + (s.wrong || 0);
+        d.correct += (s.correct || 0);
+      });
+      Object.values(bucket.flashcardHistory || {}).forEach(h => {
+        if (h && h.lastDate) {
+          const d = ensureDay(h.lastDate);
+          if (d) d.fcReviewed++;
+        }
+      });
+      if (bucket.flashcardDaily && bucket.flashcardDaily.date === todayKey) {
+        const reviewedCnt = Object.keys(bucket.flashcardDaily.reviewed || {}).length;
+        if (reviewedCnt > dayMap[todayKey].fcReviewed) dayMap[todayKey].fcReviewed = reviewedCnt;
+      }
+      const dailyRows = Object.values(dayMap)
+        .filter(d => d.date === todayKey || d.tests > 0 || d.qsSolved > 0 || d.fcReviewed > 0)
+        .sort((a, b) => b.date.localeCompare(a.date))
+        .slice(0, 10);
+      const todayStat = dayMap[todayKey];
+
+      // 3. KPI Grid
+      const sortedSessions = [...normalizeArray(bucket.sessions)].sort((a, b) => new Date(b.date) - new Date(a.date));
+      const officialCount = sortedSessions.filter(s => s.paperId && !s.isPracticeRetake).length;
+      const customCount = sortedSessions.length - officialCount;
+      document.getElementById("parentKpiGrid").innerHTML = [
+        { lbl: "Today's Qs Solved", val: todayStat.qsSolved, sub: `${todayStat.tests} test${todayStat.tests === 1 ? "" : "s"} today`, cls: "text-indigo-700" },
+        { lbl: "Today's Flashcards", val: `${todayStat.fcReviewed} / 30`, sub: "Daily mistake review goal", cls: "text-teal-700" },
+        { lbl: "Tests Taken", val: sortedSessions.length, sub: `${officialCount} Official · ${customCount} Custom`, cls: "text-slate-900" },
+        { lbl: "Overall Accuracy", val: `${st.acc}%`, sub: `${st.attempted} unique Qs solved`, cls: st.acc >= 75 ? "text-emerald-600" : st.acc >= 50 ? "text-amber-600" : "text-rose-600" },
+        { lbl: "To-Do Progress", val: `${todoDone}/${allTodos.length} (${todoPct}%)`, sub: `${todoPartial} in progress`, cls: "text-emerald-600" }
+      ].map(k => `
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+          <div class="text-[11px] font-semibold text-slate-500">${k.lbl}</div>
+          <div class="text-xl font-extrabold mt-0.5 ${k.cls}">${k.val}</div>
+          <div class="text-[10px] text-slate-400 mt-0.5">${k.sub}</div>
+        </div>
+      `).join("");
+
+      // 4. Live Active Test Proctoring
+      const lt = bucket.liveTest;
+      const isLive = Boolean(lt && lt.active && (lt.locked || (now - Number(lt.lastHeartbeat || 0)) <= 10 * 60 * 1000));
+      const liveBadge = document.getElementById("parentLiveBadge");
+      const liveBox = document.getElementById("parentLiveProctorBox");
+      if (isLive) {
+        liveBadge.textContent = lt.locked ? "🔒 LOCKED (5/5 WARNINGS)" : "● ACTIVE NOW";
+        liveBadge.className = lt.locked ? "px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-rose-600 text-white animate-pulse" : "px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-600 text-white";
+        const vLog = normalizeArray(lt.violationLog);
+        liveBox.innerHTML = `
+          <div class="p-4 rounded-xl border ${lt.locked ? 'border-rose-400 bg-rose-50/70' : 'border-emerald-200 bg-emerald-50/40'} space-y-3">
+            <div class="flex flex-col sm:flex-row sm:items-center gap-4">
+              ${lt.latestSnap ? `<img src="${lt.latestSnap}" alt="Live proctor snapshot" onclick="window.open(this.src,'_blank')" class="w-32 h-24 object-cover rounded-xl border border-slate-300 cursor-pointer shrink-0" />` : `<div class="w-32 h-24 rounded-xl bg-slate-200 flex items-center justify-center text-xs font-bold text-slate-500 shrink-0">No Cam Feed</div>`}
+              <div class="space-y-1 flex-1">
+                <div class="font-bold text-sm text-slate-900">${escapeHtml(lt.title || "Active Exam")}</div>
+                <div class="text-xs text-slate-700 font-semibold">Progress: Question ${lt.currentIdx || 1} of ${lt.totalQ || "?"} (${lt.answeredCount || 0} answered)</div>
+                <div class="text-xs text-slate-600">Warnings: <strong class="${(lt.warnings || 0) >= 3 ? 'text-rose-600' : 'text-slate-900'}">${lt.warnings || 0} / 5</strong> (Tab switches: ${lt.tabSwitches || 0} · Keyboard presses: ${lt.keyViolations || 0})</div>
+                <div class="text-[11px] text-slate-500">Last live ping: ${Math.max(0, Math.round((now - Number(lt.lastHeartbeat || now)) / 1000))}s ago</div>
+              </div>
+            </div>
+            ${lt.locked ? `<div class="text-xs font-bold text-rose-800 bg-rose-100 border border-rose-200 rounded-lg px-3 py-2">This test is currently LOCKED due to 5 proctoring warnings. Only Dr. Harish can unlock it from the Admin Live Monitor.</div>` : ""}
+            ${vLog.length ? `<div class="text-[11px] text-slate-700 bg-white/80 border border-slate-200 rounded-lg px-3 py-2"><strong>Recent Events:</strong> ${vLog.slice(-6).map(v => `${escapeHtml(v.time)} (${escapeHtml(v.reason)})`).join(" · ")}</div>` : ""}
+          </div>
+        `;
+      } else {
+        liveBadge.textContent = "No Active Test";
+        liveBadge.className = "px-2 py-0.5 rounded-full text-[11px] font-bold bg-slate-100 text-slate-600";
+        liveBox.innerHTML = `<div class="text-xs text-slate-400 py-5 text-center">${escapeHtml(stud.name)} is not taking a live test right now. This panel updates automatically every 6 seconds when a test begins.</div>`;
+      }
+
+      // 5. Daily Work History Table
+      document.getElementById("parentDailyHistoryBox").innerHTML = `
+        <table class="w-full text-xs">
+          <thead>
+            <tr class="text-left text-[11px] text-slate-500 border-b border-slate-100">
+              <th class="pb-1.5 font-semibold">Date</th>
+              <th class="pb-1.5 font-semibold">Tests</th>
+              <th class="pb-1.5 font-semibold">Qs Solved</th>
+              <th class="pb-1.5 font-semibold">Accuracy</th>
+              <th class="pb-1.5 font-semibold">Flashcards</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-100">
+            ${dailyRows.map(d => {
+              const dayAcc = d.qsSolved > 0 ? Math.round((d.correct / d.qsSolved) * 100) : null;
+              return `
+                <tr>
+                  <td class="py-1.5 font-semibold text-slate-800">${d.date === todayKey ? `<span class="text-indigo-600 font-bold">Today</span>` : escapeHtml(d.date)}</td>
+                  <td class="py-1.5 text-slate-700">${d.tests ? `${d.tests} <span class="text-[10px] text-slate-400">(${d.officialTests}O/${d.customTests}C)</span>` : "—"}</td>
+                  <td class="py-1.5 font-bold text-slate-800">${d.qsSolved || "—"}</td>
+                  <td class="py-1.5 font-bold ${dayAcc === null ? 'text-slate-400' : dayAcc >= 75 ? 'text-emerald-600' : dayAcc >= 50 ? 'text-amber-600' : 'text-rose-600'}">${dayAcc === null ? "—" : dayAcc + "%"}</td>
+                  <td class="py-1.5 text-teal-700 font-semibold">${d.fcReviewed || "—"}</td>
+                </tr>
+              `;
+            }).join("")}
+          </tbody>
+        </table>
+      `;
+
+      // 6. To-Do List Progress
+      document.getElementById("parentTodoPctBadge").textContent = `${todoPct}% done`;
+      document.getElementById("parentTodoProgressBar").style.width = `${todoPct}%`;
+      document.getElementById("parentTodoListBox").innerHTML = allTodos.length ? allTodos.map(t => {
+        const bCls = t.status === "completed" ? "bg-emerald-100 text-emerald-800" : t.status === "partial" ? "bg-amber-100 text-amber-800" : "bg-slate-100 text-slate-600";
+        const lbl = t.status === "completed" ? "✓ Done" : t.status === "partial" ? "◐ Partial" : "○ Pending";
+        return `
+          <div class="p-2.5 rounded-lg border border-slate-200 bg-slate-50/70 space-y-1">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs font-semibold text-slate-800">${escapeHtml(t.title)}</span>
+              <span class="px-2 py-0.5 rounded text-[10px] font-bold shrink-0 ${bCls}">${lbl}</span>
+            </div>
+            <div class="flex flex-wrap gap-2 text-[10px] text-slate-500">
+              <span>Assigned by: <strong>${t.by}</strong></span>
+              ${t.dueDate ? `<span>Due: ${escapeHtml(t.dueDate)}</span>` : ""}
+            </div>
+            ${t.note ? `<div class="text-[11px] text-indigo-800 bg-indigo-50/70 rounded px-2 py-1">Student note: ${escapeHtml(t.note)}</div>` : ""}
+          </div>
+        `;
+      }).join("") : `<div class="text-xs text-slate-400 py-4 text-center">No tasks assigned yet.</div>`;
+
+      // 7. Upcoming / Assigned Tests
+      const assignedPapers = normalizeArray(db.officialPapers).filter(p => !p.assignedTo || p.assignedTo === "all" || p.assignedTo === studentId);
+      document.getElementById("parentUpcomingTestsBox").innerHTML = assignedPapers.length ? assignedPapers.map(p => {
+        const win = getPaperWindowStatus(p);
+        const firstAtt = getFirstOfficialAttempt(bucket, p.id);
+        const firstAcc = firstAtt && (firstAtt.correct + firstAtt.wrong) > 0 ? Math.round((firstAtt.correct / (firstAtt.correct + firstAtt.wrong)) * 100) : 0;
+        return `
+          <div class="p-3 rounded-xl border border-slate-200 bg-slate-50/70 space-y-1.5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span class="font-bold text-xs text-slate-900">${escapeHtml(p.title)}</span>
+              <span class="px-2 py-0.5 rounded text-[10px] font-bold ${firstAtt ? 'bg-emerald-100 text-emerald-800' : win.state === 'open' ? 'bg-indigo-100 text-indigo-700' : win.state === 'upcoming' ? 'bg-amber-100 text-amber-800' : 'bg-rose-100 text-rose-700'}">${firstAtt ? "Attempted" : win.state === "open" ? "Open Now" : win.state === "upcoming" ? "Upcoming" : "Window Closed"}</span>
+            </div>
+            <div class="text-[11px] text-slate-500">${normalizeArray(p.qIds).length} Qs · ${p.durationMin} min · ${p.proctored ? "Proctored" : "Standard"}</div>
+            ${win.label ? `<div class="text-[11px] font-semibold text-indigo-700">🕒 ${escapeHtml(win.label)}</div>` : ""}
+            ${firstAtt ? `<div class="text-[11px] font-bold text-emerald-800 bg-emerald-50 border border-emerald-200 rounded-lg px-2.5 py-1">1st Attempt Score: ${firstAtt.score} / ${firstAtt.maxScore} (${firstAcc}%)</div>` : ""}
+          </div>
+        `;
+      }).join("") : `<div class="text-xs text-slate-400 py-4 text-center">No tests assigned yet.</div>`;
+
+      // 8. Upcoming Scheduled Lectures
+      const upLecs = normalizeArray(db.lectures).filter(l => l.status === "scheduled").sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time));
+      document.getElementById("parentUpcomingLecsBox").innerHTML = upLecs.length ? upLecs.map(l => `
+        <div class="p-3 rounded-xl border border-slate-200 bg-slate-50/70 space-y-1">
+          <div class="flex items-center justify-between text-[11px] font-bold text-indigo-600">
+            <span>${escapeHtml(l.date)} · ${escapeHtml(l.time)} (${l.durationMin}m)</span>
+            <span>${escapeHtml(l.batch || "All Batches")}</span>
+          </div>
+          <div class="font-bold text-xs text-slate-900">${escapeHtml(l.title)}</div>
+          <div class="text-[11px] text-slate-600">${escapeHtml(l.chapter)}${l.notes ? ` — ${escapeHtml(l.notes)}` : ""}</div>
+          ${l.link ? `<a href="${escapeHtml(l.link)}" target="_blank" rel="noopener" class="inline-block text-[11px] font-bold text-indigo-600 hover:underline">Meeting Link ↗</a>` : ""}
+        </div>
+      `).join("") : `<div class="text-xs text-slate-400 py-4 text-center">No upcoming lectures scheduled.</div>`;
+
+      // 9. Attempted Tests & Proctoring Audit (Read-only)
+      document.getElementById("parentAuditHistoryBox").innerHTML = sortedSessions.length ? sortedSessions.slice(0, 15).map(s => {
+        const att = (s.correct || 0) + (s.wrong || 0);
+        const acc = att > 0 ? Math.round((s.correct / att) * 100) : 0;
+        const warns = s.warnings || ((s.tabSwitches || 0) + (s.keyViolations || 0));
+        const snaps = normalizeArray(s.snapshots);
+        return `
+          <div class="p-4 rounded-xl border border-slate-200 bg-slate-50/50 space-y-2.5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <div class="font-bold text-xs sm:text-sm text-slate-900">${escapeHtml(s.title)}</div>
+                <div class="text-[11px] text-slate-500">${new Date(s.date).toLocaleString()}</div>
+              </div>
+              <div class="flex flex-wrap items-center gap-1.5">
+                <span class="px-2 py-0.5 rounded-lg bg-indigo-50 text-indigo-700 text-xs font-bold">Score: ${s.score}/${s.maxScore} (${acc}%)</span>
+                <span class="px-2 py-0.5 rounded-lg ${warns > 0 ? 'bg-rose-100 text-rose-700' : 'bg-emerald-100 text-emerald-700'} text-xs font-bold">Warnings: ${warns}</span>
+                <button data-p-report-sess="${escapeHtml(s.id)}" class="parent-gen-report-btn px-2.5 py-1 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-[11px] font-bold">📄 Test Report</button>
+              </div>
+            </div>
+            ${snaps.length ? `<div class="flex flex-wrap gap-2 pt-1.5 border-t border-slate-200">${snaps.map(sn => `<img src="${sn.img}" alt="Snapshot" onclick="window.open(this.src,'_blank')" class="w-28 h-20 object-cover rounded-lg border border-slate-200 cursor-pointer" />`).join("")}</div>` : ""}
+          </div>
+        `;
+      }).join("") : `<div class="text-xs text-slate-400 py-6 text-center">No test attempts recorded yet.</div>`;
+
+      document.querySelectorAll(".parent-gen-report-btn").forEach(btn => {
+        btn.addEventListener("click", () => openTestAttemptReport(studentId, btn.getAttribute("data-p-report-sess")));
+      });
+    }
+
+    document.getElementById("parentSignOutBtn")?.addEventListener("click", async () => {
+      if (activeCloudSyncPromise) { try { await activeCloudSyncPromise; } catch (e) {} }
+      showAuthPage(true);
+      showToast("Signed out of Parent Portal");
+    });
+    document.getElementById("parentRefreshLiveBtn")?.addEventListener("click", async () => {
+      if (db.firebaseUrl && firebaseSession) await pullFromFirebaseForSession(false);
+      renderParentPortal();
+      showToast("Parent dashboard synced!", "emerald");
+    });
+
+    // Login Mode Switch (Student/Admin vs Parent Portal)
+    document.getElementById("loginModeMainBtn")?.addEventListener("click", () => {
+      loginMode = "main";
+      document.getElementById("loginModeMainBtn").className = "px-3 py-1.5 rounded-lg bg-white text-indigo-700 shadow-xs transition";
+      document.getElementById("loginModeParentBtn").className = "px-3 py-1.5 rounded-lg text-slate-500 hover:text-slate-800 transition";
+      document.getElementById("loginHeading").textContent = "Candidate & Admin Sign In";
+      document.getElementById("loginSubheading").textContent = "Enter your assigned User ID and Password to open your portal";
+    });
+    document.getElementById("loginModeParentBtn")?.addEventListener("click", () => {
+      loginMode = "parent";
+      document.getElementById("loginModeParentBtn").className = "px-3 py-1.5 rounded-lg bg-white text-emerald-700 shadow-xs transition";
+      document.getElementById("loginModeMainBtn").className = "px-3 py-1.5 rounded-lg text-slate-500 hover:text-slate-800 transition";
+      document.getElementById("loginHeading").textContent = "Parent Portal (Read-Only)";
+      document.getElementById("loginSubheading").textContent = "Enter your child's Student ID & Password to monitor live progress, lectures, tests & proctoring";
+    });
 
     function toAuthEmail(idOrEmail) {
       const cleaned = String(idOrEmail || "").trim().toLowerCase();
@@ -2147,8 +2492,13 @@
               uid: firebaseSession.uid,
               email: firebaseSession.email
             };
-            enterStudentPortal(matched);
-            showToast(`Welcome, ${matched.name}!`, "emerald");
+            if (loginMode === "parent") {
+              enterParentPortal(matched);
+              showToast(`Parent Portal: Monitoring ${matched.name}`, "emerald");
+            } else {
+              enterStudentPortal(matched);
+              showToast(`Welcome, ${matched.name}!`, "emerald");
+            }
           }
         } catch (err) {
           firebaseSession = null;
@@ -2166,10 +2516,16 @@
         showToast("Signed in as Dr. Harish (Admin)", "emerald");
         return;
       }
-      const found = db.students.find(s => s.id.toLowerCase() === uid.toLowerCase() && s.pass === pw);
+      const cleanUid = uid.replace(/^P-/i, "");
+      const found = db.students.find(s => s.id.toLowerCase() === cleanUid.toLowerCase() && s.pass === pw);
       if (found) {
-        enterStudentPortal(found);
-        showToast(`Welcome, ${found.name}!`, "emerald");
+        if (loginMode === "parent" || /^P-/i.test(uid)) {
+          enterParentPortal(found);
+          showToast(`Parent Portal: Monitoring ${found.name}`, "emerald");
+        } else {
+          enterStudentPortal(found);
+          showToast(`Welcome, ${found.name}!`, "emerald");
+        }
         return;
       }
       errEl.textContent = "Invalid User ID or Password. Check your credentials or contact Dr. Harish.";
@@ -5066,39 +5422,65 @@
     let reviewFilter = "all";
 
     function openReviewSession(session) {
-      currentReviewSession = session;
+      if (!session) { showToast("Could not open test review — session not found.", "rose"); return; }
+      currentReviewSession = {
+        ...session,
+        qIds: normalizeArray(session.qIds),
+        answers: (session.answers && typeof session.answers === "object") ? session.answers : {},
+        marked: (session.marked && typeof session.marked === "object") ? session.marked : {},
+        qTimes: (session.qTimes && typeof session.qTimes === "object") ? session.qTimes : {},
+        correct: Number(session.correct || 0),
+        wrong: Number(session.wrong || 0),
+        unattempted: Number(session.unattempted || 0),
+        score: Number(session.score || 0),
+        maxScore: Number(session.maxScore || (normalizeArray(session.qIds).length * 4)),
+        durationSec: Number(session.durationSec || 0)
+      };
       reviewFilter = "all";
-      renderReview();
       switchView("review");
+      try {
+        renderReview();
+      } catch (err) {
+        console.error("renderReview error:", err);
+        const listEl = document.getElementById("reviewList");
+        if (listEl) listEl.innerHTML = `<div class="bg-rose-50 rounded-2xl border border-rose-200 p-6 text-center text-sm text-rose-700">Unable to display review details (${escapeHtml(err.message || "unknown error")}).</div>`;
+      }
     }
 
     function renderReview() {
       const s = currentReviewSession;
       if (!s) return;
-      const attempted = s.correct + s.wrong;
-      const acc = attempted > 0 ? Math.round((s.correct / attempted) * 100) : 0;
-      document.getElementById("reviewTitle").textContent = s.title;
-      const qTimes = s.qTimes || {};
-      const slowTraps = s.qIds.filter(id => (qTimes[id] || 0) > 45).length;
-      const rushedWrong = s.qIds.filter(id => { const qObj = getQuestionById(id); return qObj && s.answers[id] && s.answers[id] !== qObj.ans && (qTimes[id] || 0) > 0 && (qTimes[id] || 0) < 8; }).length;
-      const avgSec = s.qIds.length ? Math.round((s.durationSec || 0) / s.qIds.length) : 0;
-      document.getElementById("reviewMeta").textContent = `${new Date(s.date).toLocaleString()} · Time: ${Math.floor(s.durationSec / 60)}m ${s.durationSec % 60}s (Avg ${avgSec}s/Q) · ${slowTraps} Slow Traps (>45s) · ${rushedWrong} Rushed Mistakes (<8s)`;
+      const qIds = normalizeArray(s.qIds);
+      const answers = (s.answers && typeof s.answers === "object") ? s.answers : {};
+      const markedMap = (s.marked && typeof s.marked === "object") ? s.marked : {};
+      const qTimes = (s.qTimes && typeof s.qTimes === "object") ? s.qTimes : {};
+      const corr = Number(s.correct || 0);
+      const wrong = Number(s.wrong || 0);
+      const unatt = Number(s.unattempted || 0);
+      const durSec = Number(s.durationSec || 0);
+      const attempted = corr + wrong;
+      const acc = attempted > 0 ? Math.round((corr / attempted) * 100) : 0;
+      document.getElementById("reviewTitle").textContent = s.title || "Test Review";
+      const slowTraps = qIds.filter(id => (qTimes[id] || 0) > 45).length;
+      const rushedWrong = qIds.filter(id => { const qObj = getQuestionById(id); return qObj && answers[id] && answers[id] !== qObj.ans && (qTimes[id] || 0) > 0 && (qTimes[id] || 0) < 8; }).length;
+      const avgSec = qIds.length ? Math.round(durSec / qIds.length) : 0;
+      document.getElementById("reviewMeta").textContent = `${s.date ? new Date(s.date).toLocaleString() : ""} · Time: ${Math.floor(durSec / 60)}m ${durSec % 60}s (Avg ${avgSec}s/Q) · ${slowTraps} Slow Traps (>45s) · ${rushedWrong} Rushed Mistakes (<8s)`;
 
       document.getElementById("reviewSummaryStats").innerHTML = [
         { label: "NEET Score", val: `${s.score} / ${s.maxScore}`, cls: "text-indigo-700" },
         { label: "Accuracy", val: `${acc}%`, cls: "text-slate-900" },
-        { label: "Correct (+4)", val: s.correct, cls: "text-emerald-600" },
-        { label: "Incorrect (-1)", val: s.wrong, cls: "text-rose-600" },
-        { label: "Unattempted (0)", val: s.unattempted, cls: "text-slate-500" }
+        { label: "Correct (+4)", val: corr, cls: "text-emerald-600" },
+        { label: "Incorrect (-1)", val: wrong, cls: "text-rose-600" },
+        { label: "Unattempted (0)", val: unatt, cls: "text-slate-500" }
       ].map(c => `<div class="bg-slate-50 rounded-xl border border-slate-200 p-3.5 text-center"><div class="text-xs font-semibold text-slate-500">${c.label}</div><div class="text-xl sm:text-2xl font-extrabold mt-0.5 ${c.cls}">${c.val}</div></div>`).join("");
 
-      document.getElementById("repracticeWrongBtn").classList.toggle("hidden", s.wrong === 0);
+      document.getElementById("repracticeWrongBtn").classList.toggle("hidden", wrong === 0);
       document.querySelectorAll(".rfilter-btn").forEach(btn => {
         const active = btn.getAttribute("data-rfilter") === reviewFilter;
         btn.className = `rfilter-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition ${active ? "bg-indigo-600 text-white" : "bg-slate-100 text-slate-700 hover:bg-slate-200"}`;
       });
 
-      const items = s.qIds.map((id, idx) => ({ q: getQuestionById(id), idx: idx + 1, pick: s.answers[id] || null, marked: !!s.marked[id] }))
+      const items = qIds.map((id, idx) => ({ q: getQuestionById(id), idx: idx + 1, pick: answers[id] || null, marked: !!markedMap[id] }))
         .filter(item => item.q)
         .filter(item => {
           if (reviewFilter === "wrong") return item.pick && item.pick !== item.q.ans;
@@ -5129,7 +5511,7 @@
                 <span class="font-extrabold text-sm text-indigo-700">Q${idx}</span>
                 ${statusBadge}
                 ${(qTimes[q.id] > 0) ? `<span class="px-2 py-0.5 rounded-md text-[11px] font-bold ${qTimes[q.id] > 45 ? 'bg-amber-100 text-amber-800' : (status === 'wrong' && qTimes[q.id] < 8) ? 'bg-rose-100 text-rose-700' : 'bg-slate-100 text-slate-600'}">${qTimes[q.id] > 45 ? '🐢 Slow ' : (status === 'wrong' && qTimes[q.id] < 8) ? '⚡ Rushed ' : '⏱ '}${qTimes[q.id]}s</span>` : ""}
-                <span class="px-2 py-0.5 rounded-md text-[11px] font-semibold bg-slate-100 text-slate-600">${escapeHtml(q.sourceRef)}</span>
+                <span class="px-2 py-0.5 rounded-md text-[11px] font-semibold bg-slate-100 text-slate-600">${escapeHtml(formatSourceDisplay(q.sourceRef))}</span>
                 <span class="px-2 py-0.5 rounded-md text-[11px] font-semibold bg-indigo-50 text-indigo-700">${escapeHtml(q.subtopic)}</span>
                 ${q.examTag ? `<span class="px-2 py-0.5 rounded-md text-[11px] font-bold bg-amber-100 text-amber-800">${escapeHtml(q.examTag)}</span>` : ""}
                 ${marked ? `<span class="px-2 py-0.5 rounded-md text-[11px] font-semibold bg-violet-100 text-violet-700">Marked</span>` : ""}
@@ -5220,7 +5602,8 @@
     });
     document.getElementById("repracticeWrongBtn").addEventListener("click", () => {
       if (!currentReviewSession) return;
-      const wrongQs = currentReviewSession.qIds.map(id => getQuestionById(id)).filter(q => q && currentReviewSession.answers[q.id] && currentReviewSession.answers[q.id] !== q.ans);
+      const ansMap = currentReviewSession.answers || {};
+      const wrongQs = normalizeArray(currentReviewSession.qIds).map(id => getQuestionById(id)).filter(q => q && ansMap[q.id] && ansMap[q.id] !== q.ans);
       if (!wrongQs.length) return;
       startTestSession({ title: `Re-practice Wrong (${currentReviewSession.title})`, questions: wrongQs, mode: "practice", timed: false, timerMin: wrongQs.length });
     });
@@ -5763,7 +6146,7 @@
         try { history.pushState({ portal: "admin", tab }, "", "#admin-" + tab); } catch (e) {}
       }
       saveSessionState();
-      ["students", "qbank", "papers", "lectures", "audit", "golive"].forEach(t => {
+      ["students", "qbank", "papers", "lectures", "notes", "audit", "golive"].forEach(t => {
         const el = document.getElementById("aview-" + t);
         if (el) el.classList.toggle("hidden", t !== tab);
       });
@@ -5783,6 +6166,12 @@
       if (tab === "qbank") renderAdminQbank();
       if (tab === "papers") renderAdminPapers();
       if (tab === "lectures") renderAdminLectures();
+      if (tab === "notes") {
+        renderAdminSharedNotes();
+        if (db.firebaseUrl && firebaseSession && currentSessionUser?.role === "admin") {
+          pullFromFirebaseForSession(true).then(() => renderAdminSharedNotes());
+        }
+      }
       if (adminLivePollTimer) { clearInterval(adminLivePollTimer); adminLivePollTimer = null; }
       if (tab === "audit") {
         renderAdminAudit();
@@ -5920,6 +6309,101 @@
         <h2>Assigned To-Do Progress</h2>
         ${todoRows ? `<table><thead><tr><th>Task</th><th>Status</th><th>Student Note</th></tr></thead><tbody>${todoRows}</tbody></table>` : `<p style="font-size:12px;color:#64748b;">No assigned tasks.</p>`}
       
+
+  <!-- ===================================================================== -->
+  <!-- PAGE 3: PARENT PORTAL SHELL (READ-ONLY LIVE VIEW)                     -->
+  <!-- ===================================================================== -->
+  <div id="parentShell" class="hidden flex-1 flex flex-col">
+    <header class="bg-slate-900 text-white border-b border-slate-800 sticky top-0 z-30">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+        <div class="flex items-center gap-2.5 shrink-0">
+          <div class="w-9 h-9 rounded-xl bg-emerald-500 text-slate-950 flex items-center justify-center font-extrabold text-sm shadow-sm">PP</div>
+          <div class="leading-tight">
+            <div class="font-bold text-white text-sm sm:text-base">BioPrep with Dr.Harish</div>
+            <div id="parentHeaderSub" class="text-[11px] text-emerald-300 font-semibold">Parent Portal · Read-Only Monitoring</div>
+          </div>
+        </div>
+        <div class="flex items-center gap-2">
+          <button type="button" id="parentRefreshLiveBtn" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition whitespace-nowrap">🔄 Refresh Live</button>
+          <button type="button" class="theme-toggle-btn px-2.5 py-1.5 rounded-lg border border-slate-700 bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold transition whitespace-nowrap" title="Toggle Dark Mode">🌙 Dark</button>
+          <button id="parentSignOutBtn" class="px-3 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold transition">Sign Out</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 space-y-6">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+        <div>
+          <h1 id="parentWelcomeTitle" class="text-2xl font-extrabold text-slate-900">Student Progress &amp; Live Monitor</h1>
+          <p class="text-xs sm:text-sm text-slate-500">Read-only overview of daily study activity, To-Do tasks, upcoming lectures &amp; tests, and live exam proctoring</p>
+        </div>
+        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-700 text-xs font-bold self-start sm:self-auto">
+          <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span> Live Sync (Every 6s)
+        </span>
+      </div>
+
+      <!-- KPI Strip -->
+      <div id="parentKpiGrid" class="grid grid-cols-2 sm:grid-cols-5 gap-3"></div>
+
+      <!-- Live Active Test Proctoring Monitor -->
+      <section class="bg-white rounded-2xl border-2 border-rose-200 p-5 shadow-sm space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full bg-rose-500 animate-pulse"></span>
+            <h2 class="text-base font-bold text-slate-900">Live Active Test Proctoring</h2>
+            <span id="parentLiveBadge" class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-slate-100 text-slate-600">No Active Test</span>
+          </div>
+          <span class="text-[11px] text-slate-500">Snapshots auto-delete after 24 hours · Read-only view</span>
+        </div>
+        <div id="parentLiveProctorBox"></div>
+      </section>
+
+      <!-- Row 1: Daily Work History & To-Do List Completion -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+        <section class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-3">
+          <div class="flex items-center justify-between">
+            <h2 class="text-base font-bold text-slate-900">Daily Work History</h2>
+            <span class="text-xs text-slate-400">Last 10 active days</span>
+          </div>
+          <div id="parentDailyHistoryBox" class="overflow-x-auto"></div>
+        </section>
+
+        <section class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-3">
+          <div class="flex items-center justify-between">
+            <h2 class="text-base font-bold text-slate-900">To-Do List &amp; Task Progress</h2>
+            <span id="parentTodoPctBadge" class="text-xs font-bold text-emerald-600">0% done</span>
+          </div>
+          <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden">
+            <div id="parentTodoProgressBar" class="h-full bg-emerald-500 transition-all" style="width:0%"></div>
+          </div>
+          <div id="parentTodoListBox" class="space-y-2 max-h-64 overflow-y-auto pr-1"></div>
+        </section>
+      </div>
+
+      <!-- Row 2: Upcoming Assigned Tests & Upcoming Lectures -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+        <section class="bg-white rounded-2xl border border-indigo-200 p-5 shadow-sm space-y-3">
+          <h2 class="text-base font-bold text-slate-900">Upcoming &amp; Assigned Tests</h2>
+          <div id="parentUpcomingTestsBox" class="space-y-2.5"></div>
+        </section>
+
+        <section class="bg-white rounded-2xl border border-indigo-200 p-5 shadow-sm space-y-3">
+          <h2 class="text-base font-bold text-slate-900">Upcoming Scheduled Lectures</h2>
+          <div id="parentUpcomingLecsBox" class="space-y-2.5"></div>
+        </section>
+      </div>
+
+      <!-- Row 3: Attempted Tests & Proctoring Audit -->
+      <section class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h2 class="text-base font-bold text-slate-900">Attempted Tests &amp; Proctoring History</h2>
+          <span class="text-[11px] font-semibold text-amber-700 bg-amber-50 border border-amber-200 px-2.5 py-1 rounded-lg">🕒 Proctoring images auto-delete after 24h</span>
+        </div>
+        <div id="parentAuditHistoryBox" class="space-y-3"></div>
+      </section>
+    </main>
+  </div>
+
   <!-- MODAL: EXAM LOCKED OVERLAY (5 PROCTORING WARNINGS) -->
   <div id="examLockedOverlay" class="hidden fixed inset-0 z-[100] bg-slate-950/90 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border-2 border-rose-500 text-center space-y-4">
@@ -6532,8 +7016,26 @@ ${JSON.stringify({ platform: "BioPrep with Dr.Harish", exportedAt: new Date().to
       adminQPage = 1; renderAdminQbank();
     });
 
-    // --- ADMIN TAB 3: AUTOMATED BLUEPRINT TEST BUILDER + FULL-DETAIL PICKER + PRINTABLE PAPER ---
+    // --- ADMIN TAB 3: QUESTION PAPER DESIGNER STUDIO (ZERO-FLICKER BLUEPRINT + HAND-PICK + REVIEW) ---
     let blueprintRules = [{ id: "rule_1", chapter: "all", source: "all", subtype: "all", subtopic: "all", count: 10 }];
+    let activePaperDesignerTab = "blueprint"; // "blueprint" | "browse" | "review"
+
+    function switchPaperDesignerTab(tab) {
+      activePaperDesignerTab = tab;
+      ["blueprint", "browse", "review"].forEach(t => {
+        document.getElementById("pdPanel-" + t)?.classList.toggle("hidden", t !== tab);
+      });
+      document.querySelectorAll(".pd-tab-btn").forEach(btn => {
+        const active = btn.getAttribute("data-pdtab") === tab;
+        btn.className = active
+          ? "pd-tab-btn px-3.5 py-2 rounded-lg bg-white text-indigo-700 shadow-xs transition"
+          : "pd-tab-btn px-3.5 py-2 rounded-lg text-slate-600 hover:text-slate-900 transition";
+      });
+      if (tab === "review") renderSelectedPaperReview();
+    }
+    document.querySelectorAll(".pd-tab-btn").forEach(btn => {
+      btn.addEventListener("click", () => switchPaperDesignerTab(btn.getAttribute("data-pdtab")));
+    });
 
     function getAdminEligibleTestQuestions() {
       const includeTestOnly = document.getElementById("blueprintIncludeTestOnly")?.checked ?? true;
@@ -6555,12 +7057,45 @@ ${JSON.stringify({ platform: "BioPrep with Dr.Harish", exportedAt: new Date().to
       });
     }
 
+    function updatePaperSelectionBadges() {
+      const n = selectedPaperQIds.size;
+      const marks = n * 4;
+      const topBadge = document.getElementById("pickerSelectedBadge");
+      if (topBadge) topBadge.textContent = `${n} Qs · ${marks} Marks`;
+      const tabCnt = document.getElementById("pdReviewTabCount");
+      if (tabCnt) tabCnt.textContent = String(n);
+      const trayTxt = document.getElementById("paperTrayStatusText");
+      if (trayTxt) trayTxt.textContent = `${n} Question${n === 1 ? "" : "s"} Selected · ${marks} Max Marks (+4 / -1)`;
+    }
+
+    // Updates ONLY text counters & availability badges in-place (NEVER rebuilds inputs while typing!)
+    function updateBlueprintTotalsOnly() {
+      let totalTarget = 0;
+      const chips = [];
+      blueprintRules.forEach((r, idx) => {
+        const avail = getQuestionsForBlueprintRule(r).length;
+        const cnt = Math.max(0, Number(r.count) || 0);
+        const eff = Math.min(cnt, avail);
+        totalTarget += eff;
+        const availBadge = document.getElementById(`bpAvail_${idx}`);
+        if (availBadge) {
+          availBadge.textContent = `of ${avail} avail.`;
+          availBadge.className = `px-2 py-1 rounded-lg text-[11px] font-bold whitespace-nowrap ${avail >= cnt && cnt > 0 ? 'bg-emerald-50 text-emerald-700' : 'bg-amber-100 text-amber-800'}`;
+        }
+        const label = [r.chapter === "all" ? "All Ch." : r.chapter.slice(0, 22), r.source === "all" ? "" : r.source, r.subtopic === "all" ? "" : r.subtopic.slice(0, 16)].filter(Boolean).join(" · ");
+        if (eff > 0) chips.push(`<span class="px-2 py-0.5 rounded-md bg-white border border-indigo-200 text-indigo-800 font-semibold">${escapeHtml(label)}: <strong>${eff}</strong></span>`);
+      });
+      const targetEl = document.getElementById("blueprintTotalTarget");
+      if (targetEl) targetEl.textContent = `Blueprint Target: ${totalTarget} Qs (${totalTarget * 4} Marks)`;
+      const chipsEl = document.getElementById("blueprintSummaryChips");
+      if (chipsEl) chipsEl.innerHTML = chips.join("");
+    }
+
     function renderBlueprintRules() {
       const qs = getAdminEligibleTestQuestions();
       const wrap = document.getElementById("blueprintRulesList");
       if (!wrap) return;
       const chapters = [...new Set(qs.map(q => q.chapter))];
-      let totalTarget = 0;
 
       wrap.innerHTML = blueprintRules.map((r, idx) => {
         const chPool = r.chapter === "all" ? qs : qs.filter(q => q.chapter === r.chapter);
@@ -6574,49 +7109,62 @@ ${JSON.stringify({ platform: "BioPrep with Dr.Harish", exportedAt: new Date().to
         const exPool = r.subtype === "all" ? srcPool : srcPool.filter(q => detectQuestionSubtypes(q).includes(r.subtype));
         const subtopics = [...new Set(exPool.map(q => q.subtopic))];
         if (r.subtopic !== "all" && !subtopics.includes(r.subtopic)) r.subtopic = "all";
-        const matchPool = r.subtopic === "all" ? exPool : exPool.filter(q => q.subtopic === r.subtopic);
-        const avail = matchPool.length;
-        const cnt = Math.max(0, Number(r.count) || 0);
-        totalTarget += Math.min(cnt, avail);
+        const avail = (r.subtopic === "all" ? exPool : exPool.filter(q => q.subtopic === r.subtopic)).length;
+        const cnt = r.count === "" ? "" : Math.max(0, Number(r.count) || 0);
 
         return `
-          <div class="p-3 rounded-xl border border-slate-200 bg-slate-50/70 space-y-2">
+          <div class="p-3.5 rounded-xl border border-slate-200 bg-slate-50/70 space-y-2.5">
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2">
-              <select data-ridx="${idx}" data-field="chapter" class="bp-sel px-2 py-1.5 rounded-lg border border-slate-300 text-xs bg-white">
-                <option value="all">All Chapters</option>
-                ${chapters.map(c => `<option value="${escapeHtml(c)}" ${r.chapter === c ? "selected" : ""}>${escapeHtml(c)}</option>`).join("")}
-              </select>
-              <select data-ridx="${idx}" data-field="source" class="bp-sel px-2 py-1.5 rounded-lg border border-slate-300 text-xs bg-white">
-                <option value="all">All Sources</option>
-                ${sources.map(s => `<option value="${escapeHtml(s)}" ${r.source === s ? "selected" : ""}>${escapeHtml(s)}</option>`).join("")}
-              </select>
-              <select data-ridx="${idx}" data-field="subtype" class="bp-sel px-2 py-1.5 rounded-lg border border-slate-300 text-xs bg-white">
-                <option value="all">All Subtypes</option>
-                ${subtypes.map(st => `<option value="${escapeHtml(st)}" ${r.subtype === st ? "selected" : ""}>${escapeHtml(st)}</option>`).join("")}
-              </select>
-              <select data-ridx="${idx}" data-field="subtopic" class="bp-sel px-2 py-1.5 rounded-lg border border-slate-300 text-xs bg-white">
-                <option value="all">All Subtopics</option>
-                ${subtopics.map(st => `<option value="${escapeHtml(st)}" ${r.subtopic === st ? "selected" : ""}>${escapeHtml(st)}</option>`).join("")}
-              </select>
+              <div>
+                <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-0.5">1. Chapter</label>
+                <select data-ridx="${idx}" data-field="chapter" class="bp-sel w-full px-2.5 py-1.5 rounded-lg border border-slate-300 text-xs font-semibold bg-white">
+                  <option value="all">All Chapters</option>
+                  ${chapters.map(c => `<option value="${escapeHtml(c)}" ${r.chapter === c ? "selected" : ""}>${escapeHtml(c)}</option>`).join("")}
+                </select>
+              </div>
+              <div>
+                <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-0.5">2. Source</label>
+                <select data-ridx="${idx}" data-field="source" class="bp-sel w-full px-2.5 py-1.5 rounded-lg border border-slate-300 text-xs font-semibold bg-white">
+                  <option value="all">All Sources</option>
+                  ${sources.map(s => `<option value="${escapeHtml(s)}" ${r.source === s ? "selected" : ""}>${escapeHtml(s)}</option>`).join("")}
+                </select>
+              </div>
+              <div>
+                <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-0.5">3. Subtype</label>
+                <select data-ridx="${idx}" data-field="subtype" class="bp-sel w-full px-2.5 py-1.5 rounded-lg border border-slate-300 text-xs font-semibold bg-white">
+                  <option value="all">All Subtypes</option>
+                  ${subtypes.map(st => `<option value="${escapeHtml(st)}" ${r.subtype === st ? "selected" : ""}>${escapeHtml(st)}</option>`).join("")}
+                </select>
+              </div>
+              <div>
+                <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-0.5">4. Subtopic</label>
+                <select data-ridx="${idx}" data-field="subtopic" class="bp-sel w-full px-2.5 py-1.5 rounded-lg border border-slate-300 text-xs font-semibold bg-white">
+                  <option value="all">All Subtopics</option>
+                  ${subtopics.map(st => `<option value="${escapeHtml(st)}" ${r.subtopic === st ? "selected" : ""}>${escapeHtml(st)}</option>`).join("")}
+                </select>
+              </div>
             </div>
-            <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+            <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
               <div class="flex items-center gap-2">
-                <label class="font-semibold text-slate-600">Pick Qs:</label>
-                <input data-ridx="${idx}" type="number" min="1" max="${Math.max(1, avail)}" value="${cnt}" class="bp-count w-16 px-2 py-1 rounded-lg border border-slate-300 bg-white font-bold text-center" />
-                <span class="px-2 py-0.5 rounded-md font-bold ${avail >= cnt ? 'bg-emerald-50 text-emerald-700' : 'bg-amber-100 text-amber-800'}">${avail} available</span>
+                <span class="text-xs font-bold text-slate-600">Questions:</span>
+                <div class="inline-flex items-center rounded-lg border border-slate-300 bg-white overflow-hidden">
+                  <button type="button" data-ridx="${idx}" data-delta="-1" class="bp-step px-2.5 py-1 text-xs font-extrabold text-slate-600 hover:bg-slate-100">−</button>
+                  <input id="bpInput_${idx}" data-ridx="${idx}" type="text" inputmode="numeric" value="${cnt}" class="bp-count w-12 py-1 text-center text-xs font-extrabold text-slate-900 border-x border-slate-200 focus:outline-none focus:bg-indigo-50" />
+                  <button type="button" data-ridx="${idx}" data-delta="1" class="bp-step px-2.5 py-1 text-xs font-extrabold text-slate-600 hover:bg-slate-100">+</button>
+                </div>
+                <span id="bpAvail_${idx}" class="px-2 py-1 rounded-lg text-[11px] font-bold whitespace-nowrap ${avail >= Number(cnt || 0) ? 'bg-emerald-50 text-emerald-700' : 'bg-amber-100 text-amber-800'}">of ${avail} avail.</span>
               </div>
               <div class="flex flex-wrap items-center gap-1.5">
-                <button data-ridx="${idx}" type="button" class="bp-autopick px-2.5 py-1 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 font-bold">🎲 Auto-Pick</button>
-                <button data-ridx="${idx}" type="button" class="bp-browse px-2.5 py-1 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-bold">☑️ Browse &amp; Pick</button>
-                ${blueprintRules.length > 1 ? `<button data-ridx="${idx}" type="button" class="bp-del px-2 py-1 rounded-lg text-rose-600 hover:bg-rose-50 font-bold">✕</button>` : ""}
+                <button data-ridx="${idx}" type="button" class="bp-autopick px-3 py-1.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-emerald-800 text-xs font-bold">🎲 Pick Randomly</button>
+                <button data-ridx="${idx}" type="button" class="bp-browse px-3 py-1.5 rounded-lg bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 text-indigo-700 text-xs font-bold">👁 Browse &amp; Pick</button>
+                ${blueprintRules.length > 1 ? `<button data-ridx="${idx}" type="button" class="bp-del px-2 py-1.5 rounded-lg text-rose-600 hover:bg-rose-50 text-xs font-bold" title="Remove rule">✕</button>` : ""}
               </div>
             </div>
           </div>
         `;
       }).join("");
 
-      const targetEl = document.getElementById("blueprintTotalTarget");
-      if (targetEl) targetEl.textContent = `Blueprint Target: ${totalTarget} Qs`;
+      updateBlueprintTotalsOnly();
 
       wrap.querySelectorAll(".bp-sel").forEach(sel => {
         sel.addEventListener("change", () => {
@@ -6626,37 +7174,66 @@ ${JSON.stringify({ platform: "BioPrep with Dr.Harish", exportedAt: new Date().to
           renderBlueprintRules();
         });
       });
+
+      // Smooth zero-flicker numeric typing (never destroys input focus!)
       wrap.querySelectorAll(".bp-count").forEach(inp => {
         inp.addEventListener("input", () => {
           const i = Number(inp.getAttribute("data-ridx"));
-          blueprintRules[i].count = Math.max(0, Number(inp.value) || 0);
-          renderBlueprintRules();
+          const digits = inp.value.replace(/[^0-9]/g, "");
+          if (inp.value !== digits) inp.value = digits;
+          blueprintRules[i].count = digits === "" ? "" : Number(digits);
+          updateBlueprintTotalsOnly();
+        });
+        inp.addEventListener("blur", () => {
+          const i = Number(inp.getAttribute("data-ridx"));
+          const v = Math.max(0, Number(inp.value) || 0);
+          blueprintRules[i].count = v;
+          inp.value = String(v);
+          updateBlueprintTotalsOnly();
         });
       });
+
+      wrap.querySelectorAll(".bp-step").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const i = Number(btn.getAttribute("data-ridx"));
+          const delta = Number(btn.getAttribute("data-delta"));
+          const cur = Math.max(0, Number(blueprintRules[i].count) || 0);
+          const next = Math.max(0, cur + delta);
+          blueprintRules[i].count = next;
+          const inp = document.getElementById(`bpInput_${i}`);
+          if (inp) inp.value = String(next);
+          updateBlueprintTotalsOnly();
+        });
+      });
+
       wrap.querySelectorAll(".bp-autopick").forEach(btn => {
         btn.addEventListener("click", () => {
           const r = blueprintRules[Number(btn.getAttribute("data-ridx"))];
+          const want = Math.max(1, Number(r.count) || 1);
           const pool = shuffleArray([...getQuestionsForBlueprintRule(r)].filter(q => !selectedPaperQIds.has(q.id)));
-          const take = pool.slice(0, Math.max(1, Number(r.count) || 1));
+          const take = pool.slice(0, want);
           take.forEach(q => selectedPaperQIds.add(q.id));
-          renderAdminPapers();
-          showToast(`Randomly added ${take.length} Qs from rule`, "emerald");
+          updatePaperSelectionBadges();
+          renderPickerQuestionListOnly();
+          showToast(`Added ${take.length} random Qs to your paper!`, "emerald");
         });
       });
+
       wrap.querySelectorAll(".bp-browse").forEach(btn => {
         btn.addEventListener("click", () => {
           const r = blueprintRules[Number(btn.getAttribute("data-ridx"))];
           document.getElementById("pickerChapFilter").value = r.chapter;
-          renderAdminPapers();
+          syncPickerDropdowns();
           document.getElementById("pickerSrcFilter").value = r.source;
-          renderAdminPapers();
+          syncPickerDropdowns();
           document.getElementById("pickerExFilter").value = r.subtype;
-          renderAdminPapers();
+          syncPickerDropdowns();
           document.getElementById("pickerSubFilter").value = r.subtopic;
-          renderAdminPapers();
-          document.getElementById("pickerQuestionList").scrollIntoView({ behavior: "smooth", block: "nearest" });
+          renderPickerQuestionListOnly();
+          switchPaperDesignerTab("browse");
         });
       });
+
       wrap.querySelectorAll(".bp-del").forEach(btn => {
         btn.addEventListener("click", () => {
           blueprintRules.splice(Number(btn.getAttribute("data-ridx")), 1);
@@ -6671,36 +7248,202 @@ ${JSON.stringify({ platform: "BioPrep with Dr.Harish", exportedAt: new Date().to
     });
     document.getElementById("blueprintIncludeTestOnly")?.addEventListener("change", () => {
       renderBlueprintRules();
-      renderAdminPapers();
+      syncPickerDropdowns();
+      renderPickerQuestionListOnly();
     });
-    document.getElementById("blueprintAutoBuildBtn")?.addEventListener("click", () => {
-      selectedPaperQIds.clear();
+
+    function runBlueprintBuild(replaceExisting) {
+      if (replaceExisting) selectedPaperQIds.clear();
       let totalAdded = 0;
       blueprintRules.forEach(r => {
+        const want = Math.max(0, Number(r.count) || 0);
+        if (!want) return;
         const pool = shuffleArray([...getQuestionsForBlueprintRule(r)].filter(q => !selectedPaperQIds.has(q.id)));
-        const take = pool.slice(0, Math.max(0, Number(r.count) || 0));
+        const take = pool.slice(0, want);
         take.forEach(q => { selectedPaperQIds.add(q.id); totalAdded++; });
       });
-      renderAdminPapers();
-      showToast(`Auto-built paper with ${totalAdded} questions across ${blueprintRules.length} rule(s)!`, "emerald");
-    });
+      updatePaperSelectionBadges();
+      renderPickerQuestionListOnly();
+      switchPaperDesignerTab("review");
+      showToast(`${replaceExisting ? "Built paper with" : "Added"} ${totalAdded} questions! Review your paper below.`, "emerald");
+    }
+    document.getElementById("blueprintAutoBuildBtn")?.addEventListener("click", () => runBlueprintBuild(true));
+    document.getElementById("blueprintAddAllBtn")?.addEventListener("click", () => runBlueprintBuild(false));
+
+    function syncPickerDropdowns() {
+      const qs = getAdminEligibleTestQuestions();
+      const chapSel = document.getElementById("pickerChapFilter");
+      const srcSel = document.getElementById("pickerSrcFilter");
+      const exSel = document.getElementById("pickerExFilter");
+      const subSel = document.getElementById("pickerSubFilter");
+      if (!chapSel) return;
+
+      const prevChap = chapSel.value || "all";
+      const prevSrc = srcSel.value || "all";
+      const prevEx = exSel.value || "all";
+      const prevSub = subSel.value || "all";
+
+      const chaps = [...new Set(qs.map(q => q.chapter))];
+      chapSel.innerHTML = `<option value="all">1. All Chapters</option>` + chaps.map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join("");
+      chapSel.value = chaps.includes(prevChap) ? prevChap : "all";
+
+      const chPool = chapSel.value === "all" ? qs : qs.filter(q => q.chapter === chapSel.value);
+      const srcs = [...new Set(chPool.map(detectQuestionSource))];
+      srcSel.innerHTML = `<option value="all">2. All Sources</option>` + srcs.map(s => `<option value="${escapeHtml(s)}">${escapeHtml(s)}</option>`).join("");
+      srcSel.value = srcs.includes(prevSrc) ? prevSrc : "all";
+
+      const srcPool = srcSel.value === "all" ? chPool : chPool.filter(q => detectQuestionSource(q) === srcSel.value);
+      const stSet = new Set();
+      srcPool.forEach(q => detectQuestionSubtypes(q).forEach(st => stSet.add(st)));
+      const exs = [...stSet];
+      exSel.innerHTML = `<option value="all">3. All Subtypes</option>` + exs.map(e => `<option value="${escapeHtml(e)}">${escapeHtml(e)}</option>`).join("");
+      exSel.value = exs.includes(prevEx) ? prevEx : "all";
+
+      const exPool = exSel.value === "all" ? srcPool : srcPool.filter(q => detectQuestionSubtypes(q).includes(exSel.value));
+      const subs = [...new Set(exPool.map(q => q.subtopic))];
+      subSel.innerHTML = `<option value="all">4. All Subtopics</option>` + subs.map(s => `<option value="${escapeHtml(s)}">${escapeHtml(s)}</option>`).join("");
+      subSel.value = subs.includes(prevSub) ? prevSub : "all";
+    }
 
     function getPickerFilteredQuestions() {
       const qs = getAdminEligibleTestQuestions();
-      const s = document.getElementById("pickerSearch").value.trim().toLowerCase();
-      const ch = document.getElementById("pickerChapFilter").value;
-      const src = document.getElementById("pickerSrcFilter").value;
-      const ex = document.getElementById("pickerExFilter").value;
-      const sub = document.getElementById("pickerSubFilter").value;
+      const s = (document.getElementById("pickerSearch")?.value || "").trim().toLowerCase();
+      const ch = document.getElementById("pickerChapFilter")?.value || "all";
+      const src = document.getElementById("pickerSrcFilter")?.value || "all";
+      const ex = document.getElementById("pickerExFilter")?.value || "all";
+      const sub = document.getElementById("pickerSubFilter")?.value || "all";
+      const selState = document.getElementById("pickerSelStateFilter")?.value || "all";
       return qs.filter(q => {
         if (ch !== "all" && q.chapter !== ch) return false;
         if (src !== "all" && detectQuestionSource(q) !== src) return false;
         if (ex !== "all" && !detectQuestionSubtypes(q).includes(ex)) return false;
         if (sub !== "all" && q.subtopic !== sub) return false;
+        if (selState === "selected" && !selectedPaperQIds.has(q.id)) return false;
+        if (selState === "unselected" && selectedPaperQIds.has(q.id)) return false;
         if (s && !(q.stem + " " + q.options.join(" ") + " " + q.sourceRef + " " + q.examTag + " " + q.subtopic + " " + q.chapter).toLowerCase().includes(s)) return false;
         return true;
       });
     }
+
+    function renderPickerQuestionListOnly() {
+      const filtered = getPickerFilteredQuestions();
+      const cntBadge = document.getElementById("pickerFilteredCountBadge");
+      if (cntBadge) cntBadge.textContent = `${filtered.length} matching`;
+      updatePaperSelectionBadges();
+
+      const listWrap = document.getElementById("pickerQuestionList");
+      if (!listWrap) return;
+      listWrap.innerHTML = filtered.length ? filtered.slice(0, 120).map(q => {
+        const checked = selectedPaperQIds.has(q.id);
+        const vis = getQuestionVisibility(q);
+        return `
+          <div class="p-3.5 rounded-xl border transition space-y-2 ${checked ? 'border-emerald-400 bg-emerald-50/40' : 'border-slate-200 bg-white hover:border-indigo-300'}">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex flex-wrap items-center gap-1.5 text-xs">
+                <span class="font-bold text-slate-900">${escapeHtml(formatSourceDisplay(q.sourceRef))}</span>
+                <span class="px-1.5 py-0.5 rounded bg-indigo-100 text-indigo-800 text-[10px] font-bold">${escapeHtml(detectQuestionSource(q))}</span>
+                <span class="px-1.5 py-0.5 rounded bg-slate-100 text-slate-700 text-[10px] font-semibold">${escapeHtml(q.chapter)}</span>
+                <span class="px-1.5 py-0.5 rounded bg-indigo-50 text-indigo-700 text-[10px] font-semibold">${escapeHtml(q.subtopic)}</span>
+                ${vis === "test_only" ? `<span class="px-1.5 py-0.5 rounded bg-amber-100 text-amber-900 text-[10px] font-bold">🔒 Test-Only</span>` : ""}
+                ${q.examTag ? `<span class="px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 text-[10px] font-bold">${escapeHtml(q.examTag)}</span>` : ""}
+              </div>
+              <button type="button" data-pick-qid="${q.id}" class="picker-toggle-btn px-3 py-1 rounded-lg text-xs font-bold transition ${checked ? 'bg-emerald-600 hover:bg-emerald-700 text-white' : 'bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200'}">
+                ${checked ? "✓ In Paper" : "+ Add to Paper"}
+              </button>
+            </div>
+            <div class="text-xs sm:text-sm text-slate-800 leading-relaxed">${q.stem}</div>
+            ${q.image ? `<img src="${q.image}" alt="Diagram" class="max-h-36 rounded-lg border border-slate-200" />` : ""}
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
+              ${q.options.map((opt, oi) => {
+                const isAns = (oi + 1) === Number(q.ans);
+                return `<div class="px-2.5 py-1 rounded-lg border text-[11px] ${isAns ? 'border-emerald-400 bg-emerald-50 text-emerald-900 font-bold' : 'border-slate-200 bg-slate-50/60 text-slate-700'}">(${oi + 1}) ${opt} ${isAns ? "✓" : ""}</div>`;
+              }).join("")}
+            </div>
+          </div>
+        `;
+      }).join("") : `<div class="text-xs text-slate-400 py-8 text-center">No questions match the current filters.</div>`;
+
+      listWrap.querySelectorAll(".picker-toggle-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const qid = btn.getAttribute("data-pick-qid");
+          if (selectedPaperQIds.has(qid)) selectedPaperQIds.delete(qid); else selectedPaperQIds.add(qid);
+          renderPickerQuestionListOnly();
+        });
+      });
+    }
+
+    function renderSelectedPaperReview() {
+      const qIds = [...selectedPaperQIds];
+      const qs = qIds.map(getQuestionById).filter(Boolean);
+      const chipsWrap = document.getElementById("paperChapterBreakdownChips");
+      const listWrap = document.getElementById("selectedPaperReviewList");
+      if (!listWrap) return;
+
+      const chCounts = {};
+      qs.forEach(q => { chCounts[q.chapter] = (chCounts[q.chapter] || 0) + 1; });
+      if (chipsWrap) {
+        chipsWrap.innerHTML = Object.keys(chCounts).length
+          ? Object.entries(chCounts).map(([c, n]) => `<span class="px-2.5 py-1 rounded-lg bg-indigo-50 border border-indigo-200 text-indigo-800 font-bold">${escapeHtml(c)}: ${n}</span>`).join("")
+          : `<span class="text-slate-400">No questions selected yet.</span>`;
+      }
+
+      if (!qs.length) {
+        listWrap.innerHTML = `<div class="text-center py-10 space-y-2"><div class="text-sm font-bold text-slate-500">Your paper is empty</div><div class="text-xs text-slate-400">Use <strong>Tab 1 (Blueprint)</strong> to auto-fill by chapter/source, or <strong>Tab 2 (Browse)</strong> to hand-pick questions.</div></div>`;
+        return;
+      }
+
+      listWrap.innerHTML = qs.map((q, idx) => `
+        <div class="p-3.5 rounded-xl border border-slate-200 bg-slate-50/60 space-y-2">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex flex-wrap items-center gap-1.5 text-xs">
+              <span class="px-2 py-0.5 rounded-md bg-slate-900 text-white font-extrabold">Q${idx + 1}</span>
+              <span class="font-bold text-slate-800">${escapeHtml(formatSourceDisplay(q.sourceRef))}</span>
+              <span class="px-1.5 py-0.5 rounded bg-indigo-100 text-indigo-800 text-[10px] font-bold">${escapeHtml(detectQuestionSource(q))}</span>
+              <span class="px-1.5 py-0.5 rounded bg-slate-200/70 text-slate-700 text-[10px] font-semibold">${escapeHtml(q.chapter)}</span>
+            </div>
+            <div class="flex items-center gap-1">
+              <button type="button" data-move-idx="${idx}" data-dir="-1" ${idx === 0 ? "disabled" : ""} class="pd-move-btn px-2 py-1 rounded border border-slate-200 bg-white text-xs font-bold disabled:opacity-30">↑</button>
+              <button type="button" data-move-idx="${idx}" data-dir="1" ${idx === qs.length - 1 ? "disabled" : ""} class="pd-move-btn px-2 py-1 rounded border border-slate-200 bg-white text-xs font-bold disabled:opacity-30">↓</button>
+              <button type="button" data-rm-qid="${q.id}" class="pd-rm-btn px-2.5 py-1 rounded border border-rose-200 bg-white hover:bg-rose-50 text-rose-600 text-xs font-bold">Remove</button>
+            </div>
+          </div>
+          <div class="text-xs sm:text-sm text-slate-800 leading-relaxed">${q.stem}</div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-1">
+            ${q.options.map((opt, oi) => {
+              const isAns = (oi + 1) === Number(q.ans);
+              return `<div class="px-2 py-1 rounded border text-[11px] ${isAns ? 'border-emerald-400 bg-emerald-50 text-emerald-900 font-bold' : 'border-slate-200 bg-white text-slate-700'}">(${oi + 1}) ${opt} ${isAns ? "✓" : ""}</div>`;
+            }).join("")}
+          </div>
+        </div>
+      `).join("");
+
+      listWrap.querySelectorAll(".pd-move-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const i = Number(btn.getAttribute("data-move-idx"));
+          const dir = Number(btn.getAttribute("data-dir"));
+          const arr = [...selectedPaperQIds];
+          const j = i + dir;
+          if (j < 0 || j >= arr.length) return;
+          [arr[i], arr[j]] = [arr[j], arr[i]];
+          selectedPaperQIds = new Set(arr);
+          renderSelectedPaperReview();
+        });
+      });
+      listWrap.querySelectorAll(".pd-rm-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          selectedPaperQIds.delete(btn.getAttribute("data-rm-qid"));
+          updatePaperSelectionBadges();
+          renderSelectedPaperReview();
+        });
+      });
+    }
+
+    document.getElementById("paperShuffleSelectedNowBtn")?.addEventListener("click", () => {
+      if (selectedPaperQIds.size < 2) return;
+      selectedPaperQIds = new Set(shuffleArray([...selectedPaperQIds]));
+      renderSelectedPaperReview();
+      showToast("Shuffled selected question order", "indigo");
+    });
 
     function openPrintableQuestionPaper(title, qIds, durationMin) {
       const qs = qIds.map(getQuestionById).filter(Boolean);
@@ -6768,82 +7511,14 @@ ${JSON.stringify({ platform: "BioPrep with Dr.Harish", exportedAt: new Date().to
 
     function renderAdminPapers() {
       renderBlueprintRules();
-      const qs = getAdminEligibleTestQuestions();
-      const chapSel = document.getElementById("pickerChapFilter");
-      const srcSel = document.getElementById("pickerSrcFilter");
-      const exSel = document.getElementById("pickerExFilter");
-      const subSel = document.getElementById("pickerSubFilter");
+      syncPickerDropdowns();
       const assignSel = document.getElementById("paperAssignSelect");
-
-      const prevChap = chapSel.value || "all";
-      const prevSrc = srcSel.value || "all";
-      const prevEx = exSel.value || "all";
-      const prevSub = subSel.value || "all";
       const prevAssign = assignSel.value || "all";
-
-      const chaps = [...new Set(qs.map(q => q.chapter))];
-      chapSel.innerHTML = `<option value="all">All Chapters</option>` + chaps.map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join("");
-      chapSel.value = chaps.includes(prevChap) ? prevChap : "all";
-
-      const chPool = chapSel.value === "all" ? qs : qs.filter(q => q.chapter === chapSel.value);
-      const srcs = [...new Set(chPool.map(detectQuestionSource))];
-      srcSel.innerHTML = `<option value="all">All Sources</option>` + srcs.map(s => `<option value="${escapeHtml(s)}">${escapeHtml(s)}</option>`).join("");
-      srcSel.value = srcs.includes(prevSrc) ? prevSrc : "all";
-
-      const srcPool = srcSel.value === "all" ? chPool : chPool.filter(q => detectQuestionSource(q) === srcSel.value);
-      const stSet = new Set();
-      srcPool.forEach(q => detectQuestionSubtypes(q).forEach(st => stSet.add(st)));
-      const exs = [...stSet];
-      exSel.innerHTML = `<option value="all">All Subtypes</option>` + exs.map(e => `<option value="${escapeHtml(e)}">${escapeHtml(e)}</option>`).join("");
-      exSel.value = exs.includes(prevEx) ? prevEx : "all";
-
-      const exPool = exSel.value === "all" ? srcPool : srcPool.filter(q => detectQuestionSubtypes(q).includes(exSel.value));
-      const subs = [...new Set(exPool.map(q => q.subtopic))];
-      subSel.innerHTML = `<option value="all">All Subtopics</option>` + subs.map(s => `<option value="${escapeHtml(s)}">${escapeHtml(s)}</option>`).join("");
-      subSel.value = subs.includes(prevSub) ? prevSub : "all";
-
       assignSel.innerHTML = `<option value="all">All Students</option>` + db.students.map(s => `<option value="${escapeHtml(s.id)}">${escapeHtml(s.name)} (${escapeHtml(s.id)})</option>`).join("");
       assignSel.value = prevAssign;
 
-      const filtered = getPickerFilteredQuestions();
-      document.getElementById("pickerSelectedBadge").textContent = `${selectedPaperQIds.size} selected`;
-
-      const listWrap = document.getElementById("pickerQuestionList");
-      listWrap.innerHTML = filtered.length ? filtered.slice(0, 120).map(q => {
-        const checked = selectedPaperQIds.has(q.id);
-        const vis = getQuestionVisibility(q);
-        return `
-          <label class="flex items-start gap-2.5 p-3 rounded-xl border cursor-pointer transition ${checked ? 'border-indigo-400 bg-indigo-50/50' : 'border-slate-200 hover:bg-slate-50'}">
-            <input type="checkbox" data-pick-qid="${q.id}" ${checked ? "checked" : ""} class="picker-cb mt-1 rounded accent-indigo-600 w-4 h-4 shrink-0" />
-            <div class="flex-1 min-w-0 text-xs space-y-1.5">
-              <div class="flex flex-wrap items-center gap-1.5">
-                <span class="font-bold text-slate-900">${escapeHtml(formatSourceDisplay(q.sourceRef))}</span>
-                <span class="px-1.5 py-0.5 rounded bg-indigo-100 text-indigo-800 text-[10px] font-bold">${escapeHtml(detectQuestionSource(q))}</span>
-                <span class="px-1.5 py-0.5 rounded bg-slate-100 text-slate-700 text-[10px] font-semibold">${escapeHtml(q.chapter)}</span>
-                <span class="px-1.5 py-0.5 rounded bg-indigo-50 text-indigo-700 text-[10px] font-semibold">${escapeHtml(q.subtopic)}</span>
-                ${vis === "test_only" ? `<span class="px-1.5 py-0.5 rounded bg-amber-100 text-amber-900 text-[10px] font-bold">🔒 Test-Only</span>` : ""}
-                ${q.examTag ? `<span class="px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 text-[10px] font-bold">${escapeHtml(q.examTag)}</span>` : ""}
-              </div>
-              <div class="text-slate-800 leading-relaxed">${q.stem}</div>
-              ${q.image ? `<img src="${q.image}" alt="Diagram" class="max-h-36 rounded-lg border border-slate-200" />` : ""}
-              <div class="grid grid-cols-1 sm:grid-cols-2 gap-1">
-                ${q.options.map((opt, oi) => {
-                  const isAns = (oi + 1) === Number(q.ans);
-                  return `<div class="px-2 py-1 rounded border text-[11px] ${isAns ? 'border-emerald-400 bg-emerald-50 text-emerald-900 font-bold' : 'border-slate-200 bg-white text-slate-700'}">(${oi + 1}) ${opt} ${isAns ? "✓" : ""}</div>`;
-                }).join("")}
-              </div>
-            </div>
-          </label>
-        `;
-      }).join("") : `<div class="text-xs text-slate-400 py-6 text-center">No questions match the current picker filters.</div>`;
-
-      listWrap.querySelectorAll(".picker-cb").forEach(cb => {
-        cb.addEventListener("change", () => {
-          const qid = cb.getAttribute("data-pick-qid");
-          if (cb.checked) selectedPaperQIds.add(qid); else selectedPaperQIds.delete(qid);
-          document.getElementById("pickerSelectedBadge").textContent = `${selectedPaperQIds.size} selected`;
-        });
-      });
+      renderPickerQuestionListOnly();
+      if (activePaperDesignerTab === "review") renderSelectedPaperReview();
 
       const papersList = document.getElementById("adminPapersList");
       papersList.innerHTML = db.officialPapers.length ? db.officialPapers.map(p => {
@@ -6851,13 +7526,13 @@ ${JSON.stringify({ platform: "BioPrep with Dr.Harish", exportedAt: new Date().to
           ? `Window: ${p.windowStart ? formatShortWindowDate(p.windowStart) : "Now"} → ${p.windowEnd ? formatShortWindowDate(p.windowEnd) : "No deadline"}`
           : "No window limit";
         return `
-          <div class="p-3 rounded-xl border border-slate-200 bg-slate-50 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div class="p-3.5 rounded-xl border border-slate-200 bg-slate-50 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
             <div class="min-w-0">
               <div class="flex flex-wrap items-center gap-1.5">
-                <span class="font-bold text-xs text-slate-900 truncate">${escapeHtml(p.title)}</span>
+                <span class="font-bold text-xs sm:text-sm text-slate-900 truncate">${escapeHtml(p.title)}</span>
                 ${p.isRetest ? `<span class="px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 text-[9px] font-bold">RETEST${p.shuffled ? " · SHUFFLED" : ""}</span>` : ""}
               </div>
-              <div class="text-[11px] text-slate-500">${p.qIds.length} Qs · ${p.durationMin}m · ${p.proctored ? "Proctored" : "Standard"} · ${p.assignedTo === "all" || !p.assignedTo ? "All" : p.assignedTo}</div>
+              <div class="text-[11px] text-slate-500">${normalizeArray(p.qIds).length} Qs · ${p.durationMin}m · ${p.proctored ? "Proctored" : "Standard"} · ${p.assignedTo === "all" || !p.assignedTo ? "All" : p.assignedTo}</div>
               <div class="text-[10px] text-indigo-600 font-medium mt-0.5">${escapeHtml(winText)}</div>
             </div>
             <div class="flex flex-wrap items-center gap-1.5 shrink-0">
@@ -6867,11 +7542,11 @@ ${JSON.stringify({ platform: "BioPrep with Dr.Harish", exportedAt: new Date().to
             </div>
           </div>
         `;
-      }).join("") : `<div class="text-xs text-slate-400 text-center py-4">No official papers yet.</div>`;
+      }).join("") : `<div class="text-xs text-slate-400 text-center py-4 col-span-full">No official papers yet.</div>`;
       papersList.querySelectorAll(".print-paper-btn").forEach(btn => {
         btn.addEventListener("click", () => {
           const p = db.officialPapers.find(x => x.id === btn.getAttribute("data-print-paper"));
-          if (p) openPrintableQuestionPaper(p.title, p.qIds, p.durationMin);
+          if (p) openPrintableQuestionPaper(p.title, normalizeArray(p.qIds), p.durationMin);
         });
       });
       papersList.querySelectorAll(".retest-paper-btn").forEach(btn => {
@@ -6885,23 +7560,28 @@ ${JSON.stringify({ platform: "BioPrep with Dr.Harish", exportedAt: new Date().to
       });
     }
 
-    ["pickerSearch", "pickerChapFilter", "pickerSrcFilter", "pickerExFilter", "pickerSubFilter"].forEach(id => {
+    ["pickerChapFilter", "pickerSrcFilter", "pickerExFilter", "pickerSubFilter", "pickerSelStateFilter"].forEach(id => {
       const el = document.getElementById(id);
-      if (el) {
-        el.addEventListener("input", renderAdminPapers);
-        el.addEventListener("change", renderAdminPapers);
-      }
+      if (el) el.addEventListener("change", () => { syncPickerDropdowns(); renderPickerQuestionListOnly(); });
     });
-    document.getElementById("pickerSelectFilteredBtn").addEventListener("click", () => {
+    document.getElementById("pickerSearch")?.addEventListener("input", renderPickerQuestionListOnly);
+    document.getElementById("pickerSelectFilteredBtn")?.addEventListener("click", () => {
       getPickerFilteredQuestions().forEach(q => selectedPaperQIds.add(q.id));
-      renderAdminPapers();
+      renderPickerQuestionListOnly();
     });
-    document.getElementById("pickerAutoPickBtn").addEventListener("click", () => {
-      const pool = shuffleArray([...getPickerFilteredQuestions()]).slice(0, 20);
+    document.getElementById("pickerAutoPickBtn")?.addEventListener("click", () => {
+      const n = Math.max(1, Number(document.getElementById("pickerRandomCountInput")?.value) || 15);
+      const pool = shuffleArray([...getPickerFilteredQuestions()].filter(q => !selectedPaperQIds.has(q.id))).slice(0, n);
       pool.forEach(q => selectedPaperQIds.add(q.id));
-      renderAdminPapers();
+      renderPickerQuestionListOnly();
+      showToast(`Picked ${pool.length} random Qs from filtered set`, "emerald");
     });
-    document.getElementById("pickerClearBtn").addEventListener("click", () => { selectedPaperQIds.clear(); renderAdminPapers(); });
+    document.getElementById("pickerClearBtn")?.addEventListener("click", () => {
+      selectedPaperQIds.clear();
+      updatePaperSelectionBadges();
+      renderPickerQuestionListOnly();
+      if (activePaperDesignerTab === "review") renderSelectedPaperReview();
+    });
     document.getElementById("printSelectedPaperBtn")?.addEventListener("click", () => {
       const title = document.getElementById("paperTitleInput").value.trim() || "BioPrep Biology Question Paper";
       const dur = Math.max(5, Number(document.getElementById("paperDurationInput").value) || 30);
@@ -6920,7 +7600,7 @@ ${JSON.stringify({ platform: "BioPrep with Dr.Harish", exportedAt: new Date().to
     document.getElementById("publishPaperBtn").addEventListener("click", () => {
       const title = document.getElementById("paperTitleInput").value.trim();
       if (!title) { showToast("Enter a test title first", "rose"); return; }
-      if (selectedPaperQIds.size === 0) { showToast("Select at least 1 question from the Question Bank", "rose"); return; }
+      if (selectedPaperQIds.size === 0) { showToast("Select at least 1 question from the Blueprint or Browse tab", "rose"); return; }
       const durationMin = Math.max(5, Number(document.getElementById("paperDurationInput").value) || 30);
       const assignedTo = document.getElementById("paperAssignSelect").value || "all";
       const proctored = document.getElementById("paperProctorCheck").checked;
@@ -8073,7 +8753,8 @@ ${JSON.stringify({ platform: "BioPrep with Dr.Harish", exportedAt: new Date().to
                 enterAdminPortal(saved.lastAdminTab || "students");
               } else {
                 const matched = db.students.find(s => s.uid === firebaseSession.uid || s.id.toLowerCase() === String(saved.user.id || "").toLowerCase()) || saved.user;
-                enterStudentPortal(matched, saved.lastView || "dashboard");
+                if (saved.user.role === "parent") enterParentPortal(matched);
+                else enterStudentPortal(matched, saved.lastView || "dashboard");
               }
               return;
             } catch (err) {
@@ -8082,7 +8763,8 @@ ${JSON.stringify({ platform: "BioPrep with Dr.Harish", exportedAt: new Date().to
           }
         } else {
           if (saved.user.role === "admin") { enterAdminPortal(saved.lastAdminTab || "students"); return; }
-          if (saved.user.role === "student") { enterStudentPortal(saved.user, saved.lastView || "dashboard"); return; }
+          if (saved.user.role === "parent") { enterParentPortal(saved.user); return; }
+        if (saved.user.role === "student") { enterStudentPortal(saved.user, saved.lastView || "dashboard"); return; }
         }
       }
       showAuthPage(false);
